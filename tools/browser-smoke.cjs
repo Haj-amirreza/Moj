@@ -1,0 +1,36 @@
+const { chromium, webkit, devices } = require('playwright');
+const assert = require('node:assert/strict');
+(async()=>{
+for(const [name,type,options] of [
+ ['Desktop Chromium',chromium,{viewport:{width:1366,height:768}}],
+ ['Android Chromium',chromium,devices['Pixel 7']],
+ ['iPhone WebKit',webkit,devices['iPhone 13']],
+ ['iPhone landscape WebKit',webkit,{...devices['iPhone 13 landscape']}]
+]){
+ const browser=await type.launch(type===chromium?{args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']}:{});
+ try {
+  const page=await browser.newPage(options);
+  const errors=[];const failures=[];const requests=[];
+  page.on('pageerror',e=>errors.push(String(e)));
+  page.on('response',r=>{if(r.status()>=400&&r.url().includes('127.0.0.1:8765'))failures.push(r.status()+' '+r.url()); if(r.url().includes('/media/')) requests.push(r.url())});
+  await page.goto('http://127.0.0.1:8765/',{waitUntil:'domcontentloaded'});
+  await page.locator('#feed .player').first().waitFor({state:'attached',timeout:30000});
+  const firstResources=requests.length;
+  assert(firstResources<100,'Media should load on demand');
+  await page.locator('#nav [data-act="explore"]').click();
+  await page.locator('#explore .tile').first().waitFor({state:'visible',timeout:30000});
+  const count=await page.locator('#explore .tile').count();
+  assert(count>250,'Expected full catalog');
+  await page.locator('#searchBox').fill('رتروگیم');
+  await page.waitForFunction(()=>{const n=document.querySelectorAll('#explore .tile').length;return n>0&&n<100},null,{timeout:15000});
+  const searchCount=await page.locator('#explore .tile').count();
+  await page.locator('#explore .tile').first().click();
+  await page.locator('#feed .player').first().waitFor({state:'visible',timeout:30000});
+  const width=await page.evaluate(()=>({page:document.documentElement.scrollWidth,viewport:innerWidth}));
+  assert(width.page<=width.viewport+3,'Horizontal overflow '+JSON.stringify(width));
+  assert.deepEqual(errors,[],'Runtime errors');
+  assert.deepEqual(failures,[],'Missing local resources');
+  console.log(JSON.stringify({name,count,searchCount,firstResources,width,pass:true}));
+ } finally {await browser.close()}
+}
+})().catch(e=>{console.error(e);process.exit(1)});

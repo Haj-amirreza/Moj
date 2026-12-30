@@ -1,0 +1,68 @@
+name: Publish MOJ web
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: moj-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Recover immutable lossless site bundle
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view v9.2.1-web >/dev/null 2>&1; then
+            gh release download v9.2.1-web --pattern MOJ-Web-v9.2.1.tar.gz
+          else
+            curl -fL --retry 4 -o part00 'https://drive.usercontent.google.com/download?id=18nKEmCYKJUShkcmUjsJGMNQY0lI9wtbt&export=download&confirm=t'
+            curl -fL --retry 4 -o part01 'https://drive.usercontent.google.com/download?id=10UXAew5dCZRaFfos14mFN9BBoQGvCOsK&export=download&confirm=t'
+            curl -fL --retry 4 -o part02 'https://drive.usercontent.google.com/download?id=1oIFgGCqT5jY0QCBIbc0rVwwaGRWCSoUr&export=download&confirm=t'
+            echo 'acbd28d96d020bfde96a364e6bd690f031388d6abd1af1aff629eb39224dc2be  part00' | sha256sum -c
+            echo '0ec1b744a35ce11a9e8d56e9ca133e1f0385554ab97647f5598c5cfba3da1aea  part01' | sha256sum -c
+            echo '3cdb617762182be33cbf01c5b4a8af3f5e940b0e1d4b90076f7b06036f5ae8be  part02' | sha256sum -c
+            cat part00 part01 part02 > MOJ-Web-v9.2.1.tar.gz
+          fi
+          echo 'e228a6d24937902d14993a7f74a72e90f9cc40916b67ece3246fbf14aef48f72  MOJ-Web-v9.2.1.tar.gz' | sha256sum -c
+          mkdir site
+          tar -xzf MOJ-Web-v9.2.1.tar.gz -C site
+          python3 site/tools/verify_web.py site
+          for f in site/*.js site/vendor/*.js; do node --check "$f"; done
+      - name: Archive independently in GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view v9.2.1-web >/dev/null 2>&1; then
+            gh release create v9.2.1-web MOJ-Web-v9.2.1.tar.gz --title 'MOJ 9.2.1 Web' --notes 'Lossless asset extraction, lazy media loading, 327 posts and 789 scenes.'
+          fi
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Browser smoke tests
+        run: |
+          npm install --no-save playwright@1.52.0
+          npx playwright install --with-deps chromium webkit
+          python3 -m http.server 8765 --directory site > /tmp/moj-http.log 2>&1 &
+          node tools/browser-smoke.cjs
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment
