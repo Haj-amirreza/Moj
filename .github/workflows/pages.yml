@@ -250,20 +250,20 @@ jobs:
           compression-level: 0
       - name: Build full offline ZIP and verified download metadata
         run: |
-          python3 offline108/apply108.py site MOJ-Offline-v10.8.zip
-          node --check site/engine-v108.js
-          node --check site/sw-v108.js
+          python3 offline109/apply109.py site MOJ-Offline-v10.9.zip
+          node --check site/engine-v109.js
+          node --check site/sw-v109.js
       - uses: actions/upload-artifact@v4
         with:
-          name: offline108-package
-          path: MOJ-Offline-v10.8.zip
+          name: offline109-package
+          path: MOJ-Offline-v10.9.zip
           compression-level: 0
       - uses: actions/upload-artifact@v4
         with:
-          name: offline108-metadata
+          name: offline109-metadata
           path: |
-            site/offline-v108.json
-            site/offline-files-v108.json
+            site/offline-v109.json
+            site/offline-files-v109.json
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -285,11 +285,12 @@ jobs:
           MOJ_ENGINE=chromium node speed104/smoke-audio104.cjs
           MOJ_ENGINE=chromium node rank103/smoke-rank103.cjs
           MOJ_ENGINE=chromium node rank108/smoke-rank108.cjs
+          MOJ_ENGINE=chromium node rank109/smoke-personal109.cjs
           MOJ_ENGINE=chromium node speed104/smoke-speed104.cjs
           MOJ_ENGINE=chromium node share105/smoke-share105.cjs
           MOJ_ENGINE=chromium node noise106/smoke-noise106.cjs
-          MOJ_ENGINE=chromium node offline108/smoke-cache108.cjs
-          MOJ_ENGINE=chromium node offline108/smoke-offline108.cjs
+          MOJ_ENGINE=chromium node offline109/smoke-cache109.cjs
+          MOJ_ENGINE=chromium node offline109/smoke-offline109.cjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
@@ -310,8 +311,8 @@ jobs:
           path: voice106
       - uses: actions/download-artifact@v4
         with:
-          name: offline108-metadata
-          path: offline108-metadata
+          name: offline109-metadata
+          path: offline109-metadata
       - name: Fetch verified release and test WebKit
         env:
           GH_TOKEN: ${{ github.token }}
@@ -368,10 +369,10 @@ jobs:
           python3 speed104/apply104.py site
           python3 share105/apply105.py site
           tar -xf voice106/voice106-overlay.tar -C site
-          python3 offline108/apply108.py site
-          cp offline108-metadata/*.json site/
+          python3 offline109/apply109.py site
+          cp offline109-metadata/*.json site/
           python3 -m http.server 8765 --directory site > /tmp/moj-webkit-http.log 2>&1 &
-          docker run --rm --network host -v "$PWD:/work" -w /work mcr.microsoft.com/playwright:v1.52.0-noble bash offline108/run-webkit.sh
+          docker run --rm --network host -v "$PWD:/work" -w /work mcr.microsoft.com/playwright:v1.52.0-noble bash offline109/run-webkit.sh
   deploy:
     needs: [build, webkit-qa]
     runs-on: ubuntu-24.04
@@ -381,11 +382,11 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: offline108-package
+          name: offline109-package
           path: offline-package
       - uses: actions/download-artifact@v4
         with:
-          name: offline108-metadata
+          name: offline109-metadata
           path: offline-metadata
       - name: Publish verified full offline archive
         env:
@@ -394,17 +395,17 @@ jobs:
           set -euo pipefail
           python3 - <<'PY'
           import json,hashlib,pathlib
-          p=pathlib.Path('offline-package/MOJ-Offline-v10.8.zip')
-          m=json.load(open('offline-metadata/offline-v108.json'))
+          p=pathlib.Path('offline-package/MOJ-Offline-v10.9.zip')
+          m=json.load(open('offline-metadata/offline-v109.json'))
           h=hashlib.sha256()
           with p.open('rb') as f:
               for chunk in iter(lambda:f.read(1048576),b''):h.update(chunk)
           assert p.stat().st_size==m['zipBytes'] and h.hexdigest()==m['sha256']
           PY
-          if gh release view v10.8-offline --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload v10.8-offline offline-package/MOJ-Offline-v10.8.zip --repo "$GITHUB_REPOSITORY" --clobber
+          if gh release view v10.9-offline --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload v10.9-offline offline-package/MOJ-Offline-v10.9.zip --repo "$GITHUB_REPOSITORY" --clobber
           else
-            gh release create v10.8-offline offline-package/MOJ-Offline-v10.8.zip --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title 'MOJ 10.8 Offline' --notes 'Full offline site with 700 reels, 13 slides, cleaned narration, balanced discovery feed and local launcher. Extract the ZIP and use its Persian instructions. The public website Settings also supports explicit browser offline storage.'
+            gh release create v10.9-offline offline-package/MOJ-Offline-v10.9.zip --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title 'MOJ 10.9 Offline' --notes 'Full offline site with 700 reels, 13 slides, cleaned narration, locally personalized balanced discovery feed and local launcher. Extract the ZIP and use its Persian instructions. The public website Settings also supports explicit browser offline storage.'
           fi
       - uses: actions/deploy-pages@v4
         id: deployment

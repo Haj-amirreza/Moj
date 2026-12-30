@@ -1,0 +1,6 @@
+# MOJ 10.9 local recommendations
+Inspired by publicly described recommendation signals, not an implementation of TikTok/Instagram/YouTube's proprietary server-side models.
+- TikTok: https://newsroom.tiktok.com/how-tiktok-recommends-videos-for-you?lang=en
+- YouTube Shorts: https://support.google.com/youtube/answer/11914225?hl=en
+- YouTube satisfaction/recommendations: https://blog.youtube/inside-youtube/on-youtubes-recommendation-system/
+The client observes only active, unsuspended render time after audio/model readiness, with normalized coverage (not scrub position). Extremely brief actual playback followed by swiping is a weak negative; a longer substantial view is positive. Likes, saves, successful share/copy and explicit preferences are stronger; no global popularity is fabricated. Bounded and time-decayed local topic/family preferences (350 records, 30 days), with controls to disable viewing signals, disable personalization, or reset learned preferences. The quality heuristic, unseen-before-seen, every-fourth exploration, hidden posts and meme/leisure slots stay. Future unmounted positions can change after feedback, never the active/adjacent/currently viewed cards or exact lane distribution. No network/telemetry, no accounts. Same 700 reels, 13 slides, audio quality and offline support.
