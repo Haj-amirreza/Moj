@@ -33,7 +33,7 @@ for(const [name,type,options] of [
   await page.goto('http://127.0.0.1:8765/?bank=1',{waitUntil:'domcontentloaded'});
   await page.locator('#explore .tile').first().waitFor({state:'visible',timeout:30000});
   const bankCount=await page.locator('#explore .tile').count();
-  assert.equal(bankCount,134,'Bank filter should display 134 new reels');
+  assert.equal(bankCount,184,'Bank filter should display 184 new reels');
   await page.locator('[data-goto="moj93-bank-001"]').click();
   await page.locator('.v93-layer[data-scene93="0"]').waitFor({state:'visible',timeout:20000});
   const center=await page.locator('.v93-layer').first().evaluate(e=>{const b=e.getBoundingClientRect(),s=e.closest('.scene').getBoundingClientRect();return {left:Math.round(b.left-s.left),right:Math.round(s.right-b.right),align:getComputedStyle(e.querySelector('h3')).textAlign}});
@@ -57,6 +57,17 @@ for(const [name,type,options] of [
   await page.locator('.slot.current .segment[data-i="1"]').click();
   await page.locator('.slot.current .v93-layer[data-scene93="1"]').waitFor({state:'visible',timeout:20000});
   console.log(JSON.stringify({name,secondCount,center2,pass:true}));
+  await page.goto('http://127.0.0.1:8765/?bank=3',{waitUntil:'domcontentloaded'});
+  await page.locator('#explore .tile').first().waitFor({state:'visible',timeout:30000});
+  const thirdCount=await page.locator('#explore .tile').count();
+  assert.equal(thirdCount,50);
+  await page.locator('[data-goto="moj95-bank-144"]').click();
+  await page.locator('.slot.current .v93-layer[data-scene93="0"]').waitFor({state:'visible',timeout:20000});
+  const center3=await page.locator('.slot.current .v93-layer').first().evaluate(e=>{const b=e.getBoundingClientRect(),s=e.closest('.scene').getBoundingClientRect();return {left:Math.round(b.left-s.left),right:Math.round(s.right-b.right),align:getComputedStyle(e.querySelector('h3')).textAlign}});
+  assert(Math.abs(center3.left-center3.right)<=2&&center3.align==='center');
+  await page.locator('.slot.current .segment[data-i="1"]').click();
+  await page.locator('.slot.current .v93-layer[data-scene93="1"]').waitFor({state:'visible',timeout:20000});
+  console.log(JSON.stringify({name,thirdCount,center3,pass:true}));
   assert.deepEqual(errors,[],'Runtime errors');
   assert.deepEqual(failures,[],'Missing local resources');
   console.log(JSON.stringify({name,count,searchCount,firstResources,width,pass:true}));
