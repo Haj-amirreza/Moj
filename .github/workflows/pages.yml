@@ -248,6 +248,22 @@ jobs:
           name: voice106-overlay
           path: voice106-overlay.tar
           compression-level: 0
+      - name: Build full offline ZIP and verified download metadata
+        run: |
+          python3 offline107/apply107.py site MOJ-Offline-v10.7.zip
+          node --check site/engine-v107.js
+          node --check site/sw-v107.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: offline107-package
+          path: MOJ-Offline-v10.7.zip
+          compression-level: 0
+      - uses: actions/upload-artifact@v4
+        with:
+          name: offline107-metadata
+          path: |
+            site/offline-v107.json
+            site/offline-files-v107.json
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -271,7 +287,8 @@ jobs:
           MOJ_ENGINE=chromium node speed104/smoke-speed104.cjs
           MOJ_ENGINE=chromium node share105/smoke-share105.cjs
           MOJ_ENGINE=chromium node noise106/smoke-noise106.cjs
-          MOJ_ENGINE=chromium node noise106/smoke-cache106.cjs
+          MOJ_ENGINE=chromium node offline107/smoke-cache107.cjs
+          MOJ_ENGINE=chromium node offline107/smoke-offline107.cjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
@@ -290,6 +307,10 @@ jobs:
         with:
           name: voice106-overlay
           path: voice106
+      - uses: actions/download-artifact@v4
+        with:
+          name: offline107-metadata
+          path: offline107-metadata
       - name: Fetch verified release and test WebKit
         env:
           GH_TOKEN: ${{ github.token }}
@@ -346,8 +367,10 @@ jobs:
           python3 speed104/apply104.py site
           python3 share105/apply105.py site
           tar -xf voice106/voice106-overlay.tar -C site
+          python3 offline107/apply107.py site
+          cp offline107-metadata/*.json site/
           python3 -m http.server 8765 --directory site > /tmp/moj-webkit-http.log 2>&1 &
-          docker run --rm --network host -v "$PWD:/work" -w /work mcr.microsoft.com/playwright:v1.52.0-noble bash -lc 'npm install --no-save playwright@1.52.0 && MOJ_ENGINE=webkit node perf/smoke-regression101.cjs && MOJ_ENGINE=webkit node perf/smoke-ui101.cjs && MOJ_ENGINE=webkit node speed104/smoke-lazy104.cjs && MOJ_ENGINE=webkit node audio102/smoke-fresh102.cjs && MOJ_ENGINE=webkit node speed104/smoke-audio104.cjs && MOJ_ENGINE=webkit node rank103/smoke-rank103.cjs && MOJ_ENGINE=webkit node speed104/smoke-speed104.cjs && MOJ_ENGINE=webkit node share105/smoke-share105.cjs && MOJ_ENGINE=webkit node noise106/smoke-noise106.cjs'
+          docker run --rm --network host -v "$PWD:/work" -w /work mcr.microsoft.com/playwright:v1.52.0-noble bash offline107/run-webkit.sh
   deploy:
     needs: [build, webkit-qa]
     runs-on: ubuntu-24.04
@@ -355,5 +378,32 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: offline107-package
+          path: offline-package
+      - uses: actions/download-artifact@v4
+        with:
+          name: offline107-metadata
+          path: offline-metadata
+      - name: Publish verified full offline archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json,hashlib,pathlib
+          p=pathlib.Path('offline-package/MOJ-Offline-v10.7.zip')
+          m=json.load(open('offline-metadata/offline-v107.json'))
+          h=hashlib.sha256()
+          with p.open('rb') as f:
+              for chunk in iter(lambda:f.read(1048576),b''):h.update(chunk)
+          assert p.stat().st_size==m['zipBytes'] and h.hexdigest()==m['sha256']
+          PY
+          if gh release view v10.7-offline --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload v10.7-offline offline-package/MOJ-Offline-v10.7.zip --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create v10.7-offline offline-package/MOJ-Offline-v10.7.zip --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title 'MOJ 10.7 Offline' --notes 'Full offline site with 700 reels, 13 slides, cleaned narration and local launcher. Extract the ZIP and use its Persian instructions. The public website Settings also supports explicit browser offline storage.'
+          fi
       - uses: actions/deploy-pages@v4
         id: deployment
