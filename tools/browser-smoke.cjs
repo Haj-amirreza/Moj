@@ -23,7 +23,8 @@ for(const [name,type,options] of [
   const count=await page.locator('#explore .tile').count();
   assert(count>250,'Expected full catalog');
   await page.locator('#searchBox').fill('رتروگیم');
-  await page.waitForFunction(()=>{const n=document.querySelectorAll('#explore .tile').length;return n>0&&n<100},null,{timeout:15000});
+  for(let attempt=0;attempt<60;attempt++){const n=await page.locator('#explore .tile').count();if(n>0&&n<100)break;await page.waitForTimeout(250);}
+  assert((await page.locator('#explore .tile').count())>0&&(await page.locator('#explore .tile').count())<100,'Search should filter results');
   const searchCount=await page.locator('#explore .tile').count();
   await page.locator('#explore .tile').first().click();
   await page.locator('#feed .player').first().waitFor({state:'visible',timeout:30000});
