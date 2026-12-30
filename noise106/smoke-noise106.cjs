@@ -12,8 +12,14 @@ const {chromium,webkit,devices}=require('playwright');const assert=require('node
   const id=entry[0].replace('voice82-','');
   await p.goto(base+'/?reel='+encodeURIComponent(id),{waitUntil:'domcontentloaded'});
   await p.locator('.slot.current .player[data-id="'+id+'"] .scene').waitFor({timeout:45000});
-  if(await p.locator('#soundGate').isVisible())await p.locator('#soundGate').click();
-  await p.waitForFunction(()=>active&&audio.readyState>=2&&!audio.paused&&audio.currentTime>.2,{},{timeout:25000});
+  // Poll with evaluate, not waitForFunction's internal eval (strict CSP).
+  let ready=false,clicked=false;
+  for(let i=0;i<125;i++){
+   if(!clicked&&await p.locator('#soundGate').isVisible()){await p.locator('#soundGate').click();clicked=true;}
+   if(await p.evaluate(()=>!!active&&audio.readyState>=2&&!audio.paused&&audio.currentTime>.2)){ready=true;break;}
+   await p.waitForTimeout(200);
+  }
+  assert(ready,'clean narration must actually play, after user gesture if required');
   const result=await p.evaluate(()=>{let k=voiceKey102(active.post);return {id:active.post.id,src:audio.currentSrc,expected:DATA.audio[k].url,clean:DATA.audioMaster102[k].clean106,duration:audio.duration,expectedMs:DATA.audio[k].durationMs,t:audio.currentTime,scene:st(active.post).ms,i:st(active.post).i}});
   assert.equal(result.id,id);assert(result.src.endsWith(result.expected.slice(1))&&result.clean);
   assert(Math.abs(result.duration*1000-result.expectedMs)<150,'duration preserved '+JSON.stringify(result));
