@@ -101,6 +101,25 @@ jobs:
           if ! gh release view v9.5.1-bank >/dev/null 2>&1; then
             gh release create v9.5.1-bank MOJ-Bank-v9.5.1.tar.gz --title 'MOJ 9.5.1 – Telegram content bank, batch 3' --notes '47 bank + 3 fresh, 150 scenes, 50 Persian narration tracks, 156 bank and 28 fresh cumulatively. Apply after v9.2.1-web, v9.3.1-bank and v9.4.1-bank.'
           fi
+      - name: Apply fourth verified content batch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh release view v9.6.1-bank >/dev/null 2>&1; then
+            gh release download v9.6.1-bank --pattern MOJ-Bank-v9.6.1.tar.gz
+          else
+            curl -fsSL --retry 4 -o MOJ-Bank-v9.6.1.tar.gz 'https://drive.usercontent.google.com/download?id=1-qlhOv4JUgI003a5hGAcq7MoH9woOpuw&export=download&confirm=t'
+          fi
+          echo 'ad6d01688067f1fbdd7dcc89af53b7994c1c4c5528b8b1fbfb90e95fe2900166  MOJ-Bank-v9.6.1.tar.gz' | sha256sum -c
+          mkdir bankpatch4
+          tar -xzf MOJ-Bank-v9.6.1.tar.gz -C bankpatch4
+          python3 tools/add_bank4.py site bankpatch4
+          node --check site/engine-v96.js
+          node --check site/data-v96.js
+          if ! gh release view v9.6.1-bank >/dev/null 2>&1; then
+            gh release create v9.6.1-bank MOJ-Bank-v9.6.1.tar.gz --title 'MOJ 9.6.1 – Telegram content bank, batch 4' --notes '45 bank + 5 fresh, 150 scenes, 50 Persian narration tracks, 47 visual recipes and three editorial treatments; 201 bank and 33 fresh cumulatively. Apply after v9.2.1-web and all earlier bank releases.'
+          fi
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -149,6 +168,11 @@ jobs:
           mkdir bankpatch3
           tar -xzf MOJ-Bank-v9.5.1.tar.gz -C bankpatch3
           python3 tools/add_bank3.py site bankpatch3
+          gh release download v9.6.1-bank --pattern MOJ-Bank-v9.6.1.tar.gz
+          echo 'ad6d01688067f1fbdd7dcc89af53b7994c1c4c5528b8b1fbfb90e95fe2900166  MOJ-Bank-v9.6.1.tar.gz' | sha256sum -c
+          mkdir bankpatch4
+          tar -xzf MOJ-Bank-v9.6.1.tar.gz -C bankpatch4
+          python3 tools/add_bank4.py site bankpatch4
           python3 -m http.server 8765 --directory site > /tmp/moj-webkit-http.log 2>&1 &
           docker run --rm --network host -v "$PWD:/work" -w /work mcr.microsoft.com/playwright:v1.52.0-noble bash -lc 'npm install --no-save playwright@1.52.0 && MOJ_ENGINE=webkit node tools/browser-smoke.cjs'
   deploy:
