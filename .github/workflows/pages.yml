@@ -205,7 +205,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if gh run download 52804370727 --name narration-measurements-102 --dir prior-measured102 && python3 audio102/measure102.py site prior-measured102; then
+          if gh run download 52805293249 --name narration-measurements-102 --dir prior-measured102 && python3 audio102/measure102.py site prior-measured102; then
             echo 'Reused identical verified audio data and keys'
           else
             command -v ffmpeg >/dev/null || (sudo apt-get update && sudo apt-get install -y ffmpeg)
@@ -223,6 +223,8 @@ jobs:
           node --check site/engine-v101.js
           python3 audio102/apply102.py site
           node --check site/engine-v102.js
+          python3 rank103/apply103.py site
+          node --check site/engine-v103.js
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -239,9 +241,10 @@ jobs:
           python3 -m http.server 8765 --directory site > /tmp/moj-http.log 2>&1 &
           MOJ_ENGINE=chromium node perf/smoke-regression101.cjs
           MOJ_ENGINE=chromium node perf/smoke-ui101.cjs
-          MOJ_ENGINE=chromium node audio102/smoke-lazy102.cjs
+          MOJ_ENGINE=chromium node rank103/smoke-lazy103.cjs
           MOJ_ENGINE=chromium node audio102/smoke-fresh102.cjs
-          MOJ_ENGINE=chromium node audio102/smoke-audio102.cjs
+          MOJ_ENGINE=chromium node rank103/smoke-audio103.cjs
+          MOJ_ENGINE=chromium node rank103/smoke-rank103.cjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
@@ -308,8 +311,9 @@ jobs:
           python3 audio102/measure102.py site measured102
           python3 perf/apply101.py site
           python3 audio102/apply102.py site
+          python3 rank103/apply103.py site
           python3 -m http.server 8765 --directory site > /tmp/moj-webkit-http.log 2>&1 &
-          docker run --rm --network host -v "$PWD:/work" -w /work mcr.microsoft.com/playwright:v1.52.0-noble bash -lc 'npm install --no-save playwright@1.52.0 && MOJ_ENGINE=webkit node perf/smoke-regression101.cjs && MOJ_ENGINE=webkit node perf/smoke-ui101.cjs && MOJ_ENGINE=webkit node audio102/smoke-lazy102.cjs && MOJ_ENGINE=webkit node audio102/smoke-fresh102.cjs && MOJ_ENGINE=webkit node audio102/smoke-audio102.cjs'
+          docker run --rm --network host -v "$PWD:/work" -w /work mcr.microsoft.com/playwright:v1.52.0-noble bash -lc 'npm install --no-save playwright@1.52.0 && MOJ_ENGINE=webkit node perf/smoke-regression101.cjs && MOJ_ENGINE=webkit node perf/smoke-ui101.cjs && MOJ_ENGINE=webkit node rank103/smoke-lazy103.cjs && MOJ_ENGINE=webkit node audio102/smoke-fresh102.cjs && MOJ_ENGINE=webkit node rank103/smoke-audio103.cjs && MOJ_ENGINE=webkit node rank103/smoke-rank103.cjs'
   deploy:
     needs: [build, webkit-qa]
     runs-on: ubuntu-24.04
