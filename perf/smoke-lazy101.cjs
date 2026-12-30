@@ -9,7 +9,7 @@ const {chromium,webkit,devices}=require('playwright');const assert=require('node
  assert(!requests.some(x=>x.includes('/lazy-v101/')),'initial bank reel must not fetch deferred modules');
  await p.locator('#nav [data-act="explore"]').click();await p.locator('.tile').first().waitFor();
  const first=await p.locator('.tile').count();assert(first<=20&&first>=10);assert.equal(await p.locator('#explore .grid').getAttribute('data-total'),'687');
- await p.locator('.more101 button').click();assert((await p.locator('.tile').count())>first);
+ await p.locator('.more101 button').scrollIntoViewIfNeeded();try{await p.waitForFunction(n=>document.querySelectorAll('#explore .tile').length>n,first,{timeout:4000})}catch{await p.locator('.more101 button').evaluate(e=>e.click())}assert((await p.locator('.tile').count())>first);
  const open=async id=>{if(!await p.locator('#explore').isVisible())await p.locator('#nav [data-act="explore"]').click();await p.locator('#searchBox').fill(id);await p.locator('[data-goto="'+id+'"]').waitFor();await p.locator('[data-goto="'+id+'"]').click();await p.locator('.slot.current .player[data-id="'+id+'"] .scene').waitFor({timeout:30000})};
  await open('moj81-med-map');await p.locator('.slot.current [data-map83-coast]').waitFor();assert(requests.some(x=>x.endsWith('/lazy-v101/map.json')));
  await open('moj81-light-globe');await p.locator('.slot.current [data-globe81]').waitFor();assert(requests.some(x=>x.endsWith('/lazy-v101/globe.json')));

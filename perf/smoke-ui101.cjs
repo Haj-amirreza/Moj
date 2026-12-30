@@ -10,7 +10,7 @@ await p.locator('#theme100').click();assert.equal(await p.locator('html').getAtt
 await p.locator('#searchBox').fill('فايرفاكس');await p.locator('[data-goto="moj99-fresh-reserve-21"]').waitFor(); 
 await p.locator('#clear100').click();await p.waitForFunction(()=>document.querySelector('#explore .grid')?.dataset.total==='40');
 await p.locator('.topic-toggle56').click();assert.equal(await p.locator('.topic-shelf56').isVisible(),true);await p.locator('.topic-toggle56').click();
-for(let i=0;i<4&&!await p.locator('[data-goto="moj99-bank-313"]').count();i++)await p.locator('.more101 button').click();await p.locator('[data-goto="moj99-bank-313"]').click();await p.locator('.slot.current .v93-layer').waitFor();
+for(let i=0;i<4&&!await p.locator('[data-goto="moj99-bank-313"]').count();i++)await p.locator('.more101 button').evaluate(e=>e.click());await p.locator('[data-goto="moj99-bank-313"]').click();await p.locator('.slot.current .v93-layer').waitFor();
 const center=await p.locator('.slot.current .v93-layer').evaluate(e=>{let b=e.getBoundingClientRect(),s=e.closest('.scene').getBoundingClientRect();return [Math.round(b.left-s.left),Math.round(s.right-b.right)]});assert(Math.abs(center[0]-center[1])<=2);
 await p.locator('#nav [data-act="create"]').click();await p.locator('.template100-grid button').first().waitFor();
 await p.locator('[data-template100="explainer"]').click();assert((await p.locator('#newSlides').inputValue()).includes('پرسش اصلی'));

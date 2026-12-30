@@ -25,9 +25,9 @@ for(const [name,type,options] of [
   const count=await total(page);
   assert(count>250,'Expected full catalog');
   await page.locator('#searchBox').fill('رتروگیم');
-  for(let attempt=0;attempt<60;attempt++){const n=await page.locator('#explore .tile').count();if(n>0&&n<100)break;await page.waitForTimeout(250);}
-  assert((await page.locator('#explore .tile').count())>0&&(await page.locator('#explore .tile').count())<100,'Search should filter results');
-  const searchCount=await page.locator('#explore .tile').count();
+  for(let attempt=0;attempt<60;attempt++){const n=await total(page);if(n>0&&n<100)break;await page.waitForTimeout(250);}
+  assert((await total(page))>0&&(await total(page))<100,'Search should filter results');
+  const searchCount=await total(page);
   await page.locator('#explore .tile').first().click();
   await page.locator('#feed .player').first().waitFor({state:'visible',timeout:30000});
   const width=await page.evaluate(()=>({page:document.documentElement.scrollWidth,viewport:innerWidth}));
