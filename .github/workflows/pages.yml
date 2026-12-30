@@ -183,10 +183,33 @@ jobs:
           node --check site/engine-v100.js
           node --check site/quality-v100.js
           MOJ_FULL_ASSETS=1 node upgrade/audit100.cjs site
+      - name: Add 22 verified fresh reels
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh release view v10.2.1-fresh >/dev/null 2>&1; then
+            gh release download v10.2.1-fresh --pattern MOJ-Fresh-v10.2.1.tar.gz
+          else
+            curl -fsSL --retry 4 -o MOJ-Fresh-v10.2.1.tar.gz 'https://drive.usercontent.google.com/download?id=1WEEuc_7QpV0sp6N0PmNDukpsboFZyGUO&export=download&confirm=t'
+          fi
+          echo 'f8658b9404923df6925965b41571d190db7222354ee2ea6d63a77dd3773afc68  MOJ-Fresh-v10.2.1.tar.gz' | sha256sum -c
+          mkdir fresh102
+          tar -xzf MOJ-Fresh-v10.2.1.tar.gz -C fresh102
+          python3 fresh102/apply22.py site fresh102
+          if ! gh release view v10.2.1-fresh >/dev/null 2>&1; then
+            gh release create v10.2.1-fresh MOJ-Fresh-v10.2.1.tar.gz --title 'MOJ 10.2 — 700 reels' --notes '22 original researched Persian reels, 66 scenes, dual-mono lossless narration; previous 314 selected bank complete.'
+          fi
+      - name: Measure narration loudness and headroom
+        run: |
+          command -v ffmpeg >/dev/null || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+          python3 audio102/measure102.py site
       - name: Apply lossless progressive loading
         run: |
           python3 perf/apply101.py site
           node --check site/engine-v101.js
+          python3 audio102/apply102.py site
+          node --check site/engine-v102.js
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -203,14 +226,16 @@ jobs:
           python3 -m http.server 8765 --directory site > /tmp/moj-http.log 2>&1 &
           MOJ_ENGINE=chromium node perf/smoke-regression101.cjs
           MOJ_ENGINE=chromium node perf/smoke-ui101.cjs
-          MOJ_ENGINE=chromium node perf/smoke-lazy101.cjs
+          MOJ_ENGINE=chromium node audio102/smoke-lazy102.cjs
+          MOJ_ENGINE=chromium node audio102/smoke-fresh102.cjs
+          MOJ_ENGINE=chromium node audio102/smoke-audio102.cjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
           path: site
   webkit-qa:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     needs: build
     steps:
       - uses: actions/checkout@v4
@@ -258,9 +283,17 @@ jobs:
           tar -xzf MOJ-Bank-v9.9.1.tar.gz -C bankpatch7
           python3 tools/add_bank7.py site bankpatch7
           python3 upgrade/apply.py site
+          gh release download v10.2.1-fresh --pattern MOJ-Fresh-v10.2.1.tar.gz
+          echo 'f8658b9404923df6925965b41571d190db7222354ee2ea6d63a77dd3773afc68  MOJ-Fresh-v10.2.1.tar.gz' | sha256sum -c
+          mkdir fresh102
+          tar -xzf MOJ-Fresh-v10.2.1.tar.gz -C fresh102
+          python3 fresh102/apply22.py site fresh102
+          command -v ffmpeg >/dev/null || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+          python3 audio102/measure102.py site
           python3 perf/apply101.py site
+          python3 audio102/apply102.py site
           python3 -m http.server 8765 --directory site > /tmp/moj-webkit-http.log 2>&1 &
-          docker run --rm --network host -v "$PWD:/work" -w /work mcr.microsoft.com/playwright:v1.52.0-noble bash -lc 'npm install --no-save playwright@1.52.0 && MOJ_ENGINE=webkit node perf/smoke-regression101.cjs && MOJ_ENGINE=webkit node perf/smoke-ui101.cjs && MOJ_ENGINE=webkit node perf/smoke-lazy101.cjs'
+          docker run --rm --network host -v "$PWD:/work" -w /work mcr.microsoft.com/playwright:v1.52.0-noble bash -lc 'npm install --no-save playwright@1.52.0 && MOJ_ENGINE=webkit node perf/smoke-regression101.cjs && MOJ_ENGINE=webkit node perf/smoke-ui101.cjs && MOJ_ENGINE=webkit node audio102/smoke-lazy102.cjs && MOJ_ENGINE=webkit node audio102/smoke-fresh102.cjs && MOJ_ENGINE=webkit node audio102/smoke-audio102.cjs'
   deploy:
     needs: [build, webkit-qa]
     runs-on: ubuntu-24.04

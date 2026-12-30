@@ -1,0 +1,20 @@
+const {chromium,webkit,devices}=require('playwright');const assert=require('node:assert/strict');
+(async()=>{for(const [name,type,opt] of [['android',chromium,devices['Pixel 7']],['iPhone',webkit,devices['iPhone 13']]]){
+ if(process.env.MOJ_ENGINE&&type!==(process.env.MOJ_ENGINE==='webkit'?webkit:chromium))continue;
+ const b=await type.launch(type===chromium?{executablePath:process.env.MOJ_CHROME||undefined,args:['--autoplay-policy=user-gesture-required','--disable-gpu']}:{});try{
+ const page=await b.newPage(opt),errors=[];page.on('pageerror',e=>errors.push(String(e)));
+ const base=process.env.MOJ_TEST_BASE||'http://127.0.0.1:8765';
+ let delayFirst=true;await page.route('**/media/*.flac',async route=>{if(delayFirst){delayFirst=false;await new Promise(r=>setTimeout(r,1100))}try{await route.continue()}catch{}});
+ await page.goto(base+'/',{waitUntil:'domcontentloaded'});await page.locator('.slot.current .scene').waitFor({timeout:30000});
+ const state=()=>page.evaluate(()=>({id:active?.post.id,voice:voiceKey102(active?.post),key:audioKey,time:audio.currentTime,sceneMs:st(active.post).ms,sceneI:st(active.post).i,paused:audio.paused,ready:audio.readyState,gate:!document.querySelector('#soundGate').hidden,volume:mainVolume102,wait:waiting102,graph:!!mainGraph102,context:masterContext102?.state||'native',error:audioError102}));
+ let before=await state(); assert(before.voice,'expected narrated first reel');
+ if(before.gate||before.paused){await page.waitForTimeout(500);before=await state();assert(before.sceneMs<120&&before.sceneI===0,'visual should wait for sound, '+JSON.stringify(before));if(before.gate)await page.locator('#soundGate').click();else await page.locator('.slot.current .stage').click({position:{x:130,y:160}})}
+ await page.waitForFunction(()=>active&&audioOwner===active.post.id&&!audio.paused&&audio.readyState>=2&&audio.currentTime>.25,{},{timeout:20000});
+ await page.waitForTimeout(400);const playing=await state();assert(Math.abs(playing.sceneMs-playing.time*1000)<230,'voice clock mismatch '+JSON.stringify(playing));assert(playing.time<4&&playing.volume>.05,'no skipped opening or silent volume '+JSON.stringify(playing));
+ const prev=playing.id;await page.evaluate(()=>{feed.scrollTop=feed.clientHeight});await page.waitForFunction(id=>active?.post.id!==id,prev,{timeout:20000});
+ let next=await state();if(next.gate)await page.locator('#soundGate').click();
+ await page.waitForFunction(()=>active&&audioOwner===active.post.id&&!audio.paused&&audio.currentTime>.15,{},{timeout:20000});
+ next=await state();assert(next.id!==prev&&next.time<4&&next.sceneI===0);assert(Math.abs(next.sceneMs-next.time*1000)<260,'second narration must start in sync '+JSON.stringify(next));assert.deepEqual(errors,[]);
+ console.log(JSON.stringify({name,before,playing,next,pass:true}));
+ }finally{await b.close()}
+}})().catch(e=>{console.error(e);process.exit(1)});
