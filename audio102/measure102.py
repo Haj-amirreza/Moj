@@ -10,6 +10,7 @@ if len(sys.argv)>2:
  d['audioMaster102']=out
  src.write_text('window.MOJ_WEB_DATA='+json.dumps(d,ensure_ascii=False,separators=(',',':'))+';')
  (site/'audio-quality-v102.json').write_text(json.dumps(stats,ensure_ascii=False,indent=2))
+ (site/'audio-master-v102.json').write_text(json.dumps(out,ensure_ascii=False,separators=(',',':')))
  print('Reused exact build measurements:',json.dumps(stats,ensure_ascii=False))
  sys.exit(0)
 def measure(k):

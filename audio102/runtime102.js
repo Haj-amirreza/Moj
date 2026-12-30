@@ -1,6 +1,13 @@
 /* Playback clock and reversible narration mastering. Original media bytes are unchanged.
    Speech EQ / DynamicsCompressor follow the standard Web Audio API. */
-let resumeReel102='',mainGraph102=null,masterPending102=null,masterContext102=null,mainVolume102=1,waiting102=false,audioBuffering102=false,audioError102='';
+let resumeReel102='',mainGraph102=null,masterPending102=null,masterContext102=null,mainVolume102=1,waiting102=false,audioBuffering102=false,audioError102='',clockOwner102='',clockTime102=-1;
+// WebKit can emit waiting while the decoded media clock continues advancing.
+function mediaClockReady102(p,tr){
+ const owner=p.id+':'+tr.key,t=audio.currentTime;
+ if(owner!==clockOwner102){clockOwner102=owner;clockTime102=t}
+ else if(Number.isFinite(t)&&Math.abs(t-clockTime102)>.001){clockTime102=t;audioBuffering102=false}
+ return !audioBuffering102
+}
 function voiceKey102(p){return p?.voice82?.key||p?.narration59||(p?.voicePoem?'hafez-voice':'')}
 function syncWanted102(p,tr){return !!(p?.type==='reel'&&tr&&audioWanted(p)&&!muted.has(p.id)&&!disabled.has(p.id))}
 function mainGain102(value){

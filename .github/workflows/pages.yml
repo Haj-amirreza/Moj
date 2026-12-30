@@ -4,6 +4,7 @@ on:
     branches: [main]
   workflow_dispatch:
 permissions:
+  actions: read
   contents: write
   pages: write
   id-token: write
@@ -201,9 +202,15 @@ jobs:
             gh release create v10.2.1-fresh MOJ-Fresh-v10.2.1.tar.gz --title 'MOJ 10.2 — 700 reels' --notes '22 original researched Persian reels, 66 scenes, dual-mono lossless narration; previous 314 selected bank complete.'
           fi
       - name: Measure narration loudness and headroom
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          command -v ffmpeg >/dev/null || (sudo apt-get update && sudo apt-get install -y ffmpeg)
-          python3 audio102/measure102.py site
+          if gh run download 52804370727 --name narration-measurements-102 --dir prior-measured102 && python3 audio102/measure102.py site prior-measured102; then
+            echo 'Reused identical verified audio data and keys'
+          else
+            command -v ffmpeg >/dev/null || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+            python3 audio102/measure102.py site
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: narration-measurements-102
