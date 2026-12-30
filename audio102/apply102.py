@@ -26,7 +26,7 @@ function voiceStart63(){
 }
 """+engine[end:]
 engine=one(engine,"const txt='برای شروع صدا، یک بار صفحه را لمس کن';","const txt=audioError102===p?.id?'صدا آماده نشد؛ تلاش مجدد':'برای پخش ریلز با صدا، یک‌بار لمس کن';")
-engine=one(engine,"function stop(){layerStop72();","function stop(){waiting102=false;layerStop72();")
+engine=one(engine,"function stop(){layerStop72();","function stop(){waiting102=false;audioBuffering102=false;layerStop72();")
 engine=one(engine,"function syncAudio(seek=true,gesture=false){if(!active","function syncAudio(seek=true,gesture=false){if(gesture)ensureMaster102(true);if(!active")
 engine=one(engine,"audioKey=tr.key;audio.src=voiceURL63(tr);","audioKey=tr.key;audioError102='';audio.preload=fasterConnection101()?'auto':'metadata';audio.src=voiceURL63(tr);")
 engine=one(engine,"if(isVoice63(p)&&tr.exact){audioFadeAt=0;audio.volume=audioFadeTarget}else if(switched&&p.id!==RETRO_ID){audioFadeAt=performance.now();audio.volume=0}else if(!audioFadeAt)audio.volume=audioFadeTarget;","configureMaster102(tr.key);audioFadeAt=0;mainGain102(audioFadeTarget);")
@@ -34,12 +34,12 @@ engine=one(engine,"seekGuardUntil=performance.now()+145;expectedSeek=","seekGuar
 # On locked media contexts don't let clock run silently.
 engine=one(engine,"if((audio.readyState<1&&!gesture)||!audio.paused||playPending&&!gesture){","if(mainGraph102&&masterContext102.state!=='running'){needsGesture=true;refreshSoundGate();return}if((audio.readyState<1&&!gesture)||!audio.paused||playPending&&!gesture){")
 engine=one(engine,"if(isVoice63(p))voiceBlocked65=p.id;","voiceBlocked65=p.id;")
-engine=one(engine,"unlocked=true;needsGesture=false;voiceBlocked65='';refreshSoundGate()}});","unlocked=true;needsGesture=false;voiceBlocked65='';audioError102='';soundWait102(active.post,playbackSourceFor(active.post),false);refreshSoundGate()}});")
+engine=one(engine,"unlocked=true;needsGesture=false;voiceBlocked65='';refreshSoundGate()}});","unlocked=true;needsGesture=false;voiceBlocked65='';audioError102='';audioBuffering102=false;soundWait102(active.post,playbackSourceFor(active.post),false);refreshSoundGate()}});")
 engine=one(engine,"else{needsGesture=true;refreshSoundGate();notify('پخش این صدا ممکن نشد؛ فضای صوتی دیگری انتخاب کن.')}","else{audioError102=p.id;needsGesture=true;voiceBlocked65=p.id;refreshSoundGate();notify('صدا آماده نشد؛ برای تلاش مجدد دکمهٔ پخش را بزن.')}") 
 engine=one(engine,"if(next?.key!==audioKey)syncAudio(true);else{needsGesture=true;refreshSoundGate()}","if(next?.key!==audioKey)syncAudio(true);else{audioError102=p.id;needsGesture=true;voiceBlocked65=p.id;refreshSoundGate()}")
 # Pause text motion with media buffering, and use actual audio playback clock from t=0 rather than wall clock.
 engine=one(engine,"if(p.type==='reel'&&s.playing){if(isVoice63(p)&&tr?.exact&&!muted.has(p.id)&&!disabled.has(p.id)&&(!live&&(!Number.isFinite(audio.currentTime)||audio.currentTime*1000<tr.end-160))){refreshSoundGate();raf=requestAnimationFrame(frame);return}","if(p.type==='reel'&&s.playing){const atEnd=audioOwner===p.id&&audioKey===tr?.key&&audio.readyState>=1&&(audio.ended||!tr?.loop&&Number.isFinite(tr?.end)&&audio.currentTime*1000>=tr.end-160);const wait=syncWanted102(p,tr)&&!live&&!atEnd;if(wait){soundWait102(p,tr,true);raf=requestAnimationFrame(frame);return}soundWait102(p,tr,false);")
-engine=one(engine,"&&audio.readyState>=2&&now>=seekGuardUntil&&tr;","&&audio.readyState>=2&&now>=seekGuardUntil&&(!mainGraph102||masterContext102?.state==='running')&&tr;")
+engine=one(engine,"&&audio.readyState>=2&&now>=seekGuardUntil&&tr;","&&audio.readyState>=2&&!audioBuffering102&&now>=seekGuardUntil&&(!mainGraph102||masterContext102?.state==='running')&&tr;")
 engine=one(engine,"resumeText(active.post.type==='carousel'?(st(active.post).carouselMs||0):st(active.post).ms);raf=requestAnimationFrame(frame)","if(syncWanted102(active.post,playbackSourceFor(active.post))&&audio.paused)soundWait102(active.post,playbackSourceFor(active.post),true);else resumeText(active.post.type==='carousel'?(st(active.post).carouselMs||0):st(active.post).ms);raf=requestAnimationFrame(frame)")
 # Existing volume fades and sliders use one volume path; source media is never rewritten.
 engine=engine.replace("audio.volume=audioFadeTarget*v","mainGain102(audioFadeTarget*v)").replace("audio.volume=audioFadeTarget*f","mainGain102(audioFadeTarget*f)").replace("audio.volume=audioFadeTarget*a","mainGain102(audioFadeTarget*a)").replace("audio.volume=audioFadeTarget;","mainGain102(audioFadeTarget);")
@@ -56,7 +56,7 @@ engine=one(engine,"let cfg={quality87:","let cfg={clarity102:old.prefs?.clarity1
 # simple UI option within existing settings; event attached immediately after settings opens.
 engine=one(engine,"<p class=\"audio90-note\">صدا: مونو روی هر دو کانال چپ و راست (Dual Mono) · مناسب هدست</p>","<p class=\"audio90-note\">صدا: شروع همگام، تراز حجم نریشن و وضوح گفتار · مناسب هدست</p><label class=\"field\"><span>وضوح گفتار (پردازش ملایم صدا)</span><input id=\"clarity102\" type=\"checkbox\" '+(cfg.clarity102?'checked':'')+'></label>")
 # attach delegated event to dialog rather than altering the original settings initializer
-engine += "\n// MOJ 102 clarity toggle; existing settings persistence retained.\ndocument.addEventListener('change',e=>{if(e.target?.id==='clarity102'){cfg.clarity102=e.target.checked;configureMaster102(audioKey);persist()}});\n"
+engine += "\naudio.addEventListener('waiting',()=>{if(active&&audioOwner===active.post.id&&syncWanted102(active.post,playbackSourceFor(active.post))){audioBuffering102=true;soundWait102(active.post,playbackSourceFor(active.post),true)}});\n// MOJ 102 clarity toggle; existing settings persistence retained.\ndocument.addEventListener('change',e=>{if(e.target?.id==='clarity102'){cfg.clarity102=e.target.checked;configureMaster102(audioKey);persist()}});\n"
 # engine is top-level script; appended listener needs access to top-level lexical scope; see build syntax check.
 (site/'engine-v102.js').write_text(engine)
 html=(site/'index.html').read_text()

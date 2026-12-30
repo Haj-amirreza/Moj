@@ -204,6 +204,12 @@ jobs:
         run: |
           command -v ffmpeg >/dev/null || (sudo apt-get update && sudo apt-get install -y ffmpeg)
           python3 audio102/measure102.py site
+      - uses: actions/upload-artifact@v4
+        with:
+          name: narration-measurements-102
+          path: |
+            site/audio-master-v102.json
+            site/audio-quality-v102.json
       - name: Apply lossless progressive loading
         run: |
           python3 perf/apply101.py site
@@ -239,6 +245,10 @@ jobs:
     needs: build
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: narration-measurements-102
+          path: measured102
       - name: Fetch verified release and test WebKit
         env:
           GH_TOKEN: ${{ github.token }}
@@ -288,8 +298,7 @@ jobs:
           mkdir fresh102
           tar -xzf MOJ-Fresh-v10.2.1.tar.gz -C fresh102
           python3 fresh102/apply22.py site fresh102
-          command -v ffmpeg >/dev/null || (sudo apt-get update && sudo apt-get install -y ffmpeg)
-          python3 audio102/measure102.py site
+          python3 audio102/measure102.py site measured102
           python3 perf/apply101.py site
           python3 audio102/apply102.py site
           python3 -m http.server 8765 --directory site > /tmp/moj-webkit-http.log 2>&1 &

@@ -4,6 +4,14 @@ site=Path(sys.argv[1]); src=site/'data-v99.js'
 raw=src.read_text(); assert raw.startswith('window.MOJ_WEB_DATA=')
 d=json.loads(raw[len('window.MOJ_WEB_DATA='):].strip().rstrip(';'))
 keys={k for p in d['posts'] for k in (p.get('voice82',{}).get('key'),p.get('narration59'),'hafez-voice' if p.get('voicePoem') else None) if k}
+if len(sys.argv)>2:
+ cache=Path(sys.argv[2]);out=json.loads((cache/'audio-master-v102.json').read_text());stats=json.loads((cache/'audio-quality-v102.json').read_text())
+ assert set(out)|set(stats['unmeasured'])==keys and stats['requested']==len(keys)
+ d['audioMaster102']=out
+ src.write_text('window.MOJ_WEB_DATA='+json.dumps(d,ensure_ascii=False,separators=(',',':'))+';')
+ (site/'audio-quality-v102.json').write_text(json.dumps(stats,ensure_ascii=False,indent=2))
+ print('Reused exact build measurements:',json.dumps(stats,ensure_ascii=False))
+ sys.exit(0)
 def measure(k):
  a=d['audio'].get(k)
  if not a or not a.get('url','').startswith('./media/'):return (k,None,'not local')
@@ -35,4 +43,5 @@ assert all(v['tp']+20*math.log10(v['gain'])<=-2.95 for v in out.values())
 d['audioMaster102']=out
 src.write_text('window.MOJ_WEB_DATA='+json.dumps(d,ensure_ascii=False,separators=(',',':'))+';')
 (site/'audio-quality-v102.json').write_text(json.dumps(stats,ensure_ascii=False,indent=2))
+(site/'audio-master-v102.json').write_text(json.dumps(out,ensure_ascii=False,separators=(',',':')))
 print(json.dumps(stats,ensure_ascii=False))
