@@ -1,0 +1,22 @@
+const {chromium,webkit,devices}=require('playwright'); const assert=require('node:assert/strict');
+(async()=>{for(const [name,type,opt] of [['desktop',chromium,{viewport:{width:1366,height:768}}],['android',chromium,devices['Pixel 7']],['tablet',chromium,{viewport:{width:820,height:1180},isMobile:true,hasTouch:true}],['iPhone',webkit,devices['iPhone 13']],['landscape',webkit,devices['iPhone 13 landscape']]]){
+if(process.env.MOJ_ENGINE&&type!==(process.env.MOJ_ENGINE==='webkit'?webkit:chromium))continue;
+const b=await type.launch(type===chromium?{executablePath:process.env.MOJ_CHROME||undefined,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']}:{});
+try{const p=await b.newPage(opt),errors=[];p.on('pageerror',e=>errors.push(String(e)));
+await p.goto('http://127.0.0.1:8765/?bank=7',{waitUntil:'domcontentloaded'});
+await p.locator('#explore .tile').first().waitFor({timeout:30000});
+assert.equal(await p.locator('#explore .grid').getAttribute('data-total'),'40');assert((await p.locator('.tile').count())<=20); 
+await p.locator('#theme100').click();assert.equal(await p.locator('html').getAttribute('data-moj-theme'),'light');
+await p.locator('#searchBox').fill('فايرفاكس');await p.locator('[data-goto="moj99-fresh-reserve-21"]').waitFor(); 
+await p.locator('#clear100').click();await p.waitForFunction(()=>document.querySelector('#explore .grid')?.dataset.total==='40');
+await p.locator('.topic-toggle56').click();assert.equal(await p.locator('.topic-shelf56').isVisible(),true);await p.locator('.topic-toggle56').click();
+for(let i=0;i<4&&!await p.locator('[data-goto="moj99-bank-313"]').count();i++)await p.locator('.more101 button').click();await p.locator('[data-goto="moj99-bank-313"]').click();await p.locator('.slot.current .v93-layer').waitFor();
+const center=await p.locator('.slot.current .v93-layer').evaluate(e=>{let b=e.getBoundingClientRect(),s=e.closest('.scene').getBoundingClientRect();return [Math.round(b.left-s.left),Math.round(s.right-b.right)]});assert(Math.abs(center[0]-center[1])<=2);
+await p.locator('#nav [data-act="create"]').click();await p.locator('.template100-grid button').first().waitFor();
+await p.locator('[data-template100="explainer"]').click();assert((await p.locator('#newSlides').inputValue()).includes('پرسش اصلی'));
+await p.locator('#newSlides').fill('متن شخصی');await p.locator('[data-template100="news"]').click();assert.equal(await p.locator('#newSlides').inputValue(),'متن شخصی');
+await p.locator('#dialog [data-act="close"]').click();
+const test=await p.evaluate(()=>{let q=window.MojQuality100,posts=[{title:'فایرفاکس',subtitle:'مرورگر وب',topic:'فناوری'},{title:'موسیقی',subtitle:'ساز',topic:'فرهنگ'}];return {fuse:window.Fuse.version,exact:q.search(posts,'فايرفاكس',x=>x.title).items[0]?.title,fuzzy:q.search(posts,'فایرفاکص',x=>x.title).items[0]?.title,overflow:document.documentElement.scrollWidth>innerWidth+3}});assert.equal(test.exact,'فایرفاکس');assert.equal(test.fuzzy,'فایرفاکس');assert.equal(test.overflow,false);assert.deepEqual(errors,[]);
+console.log(JSON.stringify({name,center,test,pass:true}));if(process.env.MOJ_SCREEN)await p.screenshot({path:process.env.MOJ_SCREEN+'-'+name+'.png'});
+}finally{await b.close()}
+}})().catch(e=>{console.error(e);process.exit(1)});

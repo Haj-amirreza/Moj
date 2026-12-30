@@ -183,6 +183,10 @@ jobs:
           node --check site/engine-v100.js
           node --check site/quality-v100.js
           MOJ_FULL_ASSETS=1 node upgrade/audit100.cjs site
+      - name: Apply lossless progressive loading
+        run: |
+          python3 perf/apply101.py site
+          node --check site/engine-v101.js
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -197,8 +201,9 @@ jobs:
             npx playwright install chromium
           fi
           python3 -m http.server 8765 --directory site > /tmp/moj-http.log 2>&1 &
-          MOJ_ENGINE=chromium node tools/browser-smoke.cjs
-          MOJ_ENGINE=chromium node upgrade/smoke100.cjs
+          MOJ_ENGINE=chromium node perf/smoke-regression101.cjs
+          MOJ_ENGINE=chromium node perf/smoke-ui101.cjs
+          MOJ_ENGINE=chromium node perf/smoke-lazy101.cjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
@@ -253,8 +258,9 @@ jobs:
           tar -xzf MOJ-Bank-v9.9.1.tar.gz -C bankpatch7
           python3 tools/add_bank7.py site bankpatch7
           python3 upgrade/apply.py site
+          python3 perf/apply101.py site
           python3 -m http.server 8765 --directory site > /tmp/moj-webkit-http.log 2>&1 &
-          docker run --rm --network host -v "$PWD:/work" -w /work mcr.microsoft.com/playwright:v1.52.0-noble bash -lc 'npm install --no-save playwright@1.52.0 && MOJ_ENGINE=webkit node tools/browser-smoke.cjs && MOJ_ENGINE=webkit node upgrade/smoke100.cjs'
+          docker run --rm --network host -v "$PWD:/work" -w /work mcr.microsoft.com/playwright:v1.52.0-noble bash -lc 'npm install --no-save playwright@1.52.0 && MOJ_ENGINE=webkit node perf/smoke-regression101.cjs && MOJ_ENGINE=webkit node perf/smoke-ui101.cjs && MOJ_ENGINE=webkit node perf/smoke-lazy101.cjs'
   deploy:
     needs: [build, webkit-qa]
     runs-on: ubuntu-24.04
