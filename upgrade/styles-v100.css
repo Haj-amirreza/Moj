@@ -1,0 +1,62 @@
+/* MOJ 10 design tokens: neutral ink, distinct light/dark chrome, unchanged reel palettes. */
+:root{--m100-surface:#101319;--m100-panel:#1b2029;--m100-text:#f8fafc;--m100-dim:#b7c1d0;--m100-line:#343d4b;--m100-accent:#a8e8a4;--m100-active:#234637;--m100-shadow:#0004}
+:root[data-moj-theme=light]{--m100-surface:#f5f6fa;--m100-panel:#fff;--m100-text:#152235;--m100-dim:#4c5a6c;--m100-line:#d8dee8;--m100-accent:#174baa;--m100-active:#dbe8ff;--m100-shadow:#182c451c;color-scheme:light}
+#explore{background:var(--m100-surface)!important;color:var(--m100-text);max-width:1180px!important;padding-inline:clamp(12px,2.4vw,25px)!important;padding-bottom:calc(95px + env(safe-area-inset-bottom))!important}
+#explore .explore-title{margin:8px 0 16px;align-items:center;gap:8px}
+#explore .explore-title h1{font-size:clamp(23px,3.8vw,33px);font-weight:850}
+#explore .explore-title small,#explore .result-count{color:var(--m100-dim)}
+.search100{position:relative;display:grid;grid-template-columns:1fr 44px;align-items:center;background:var(--m100-panel);border-radius:14px;border:1px solid var(--m100-line);overflow:hidden}
+.search100 .searchbar{background:transparent!important;color:var(--m100-text)!important;border:0!important;border-radius:0!important;height:52px;padding:12px 14px;font-size:16px;min-width:0}
+.search100 .searchbar::placeholder{color:var(--m100-dim)}
+.search100 button{height:44px;width:44px;border-radius:8px;color:var(--m100-dim);background:transparent;border:0;font:inherit;font-size:23px}
+#explore .chips{margin-top:12px;padding:6px;gap:8px;border:1px solid var(--m100-line);border-radius:14px;background:var(--m100-panel)}
+#explore .chips button,#explore .explore-tools button,#explore .topic-shelf56 button{min-height:44px;color:var(--m100-text);background:var(--m100-panel);border:1px solid var(--m100-line);border-radius:10px;font-weight:650}
+#explore .chips button.active,#explore .topic-shelf56 button.active{background:var(--m100-active);color:var(--m100-accent);border-color:var(--m100-accent)}
+#explore .topic-shelf56 button small{color:var(--m100-dim)}
+#explore .explore-tools{margin:12px 0;flex-wrap:wrap;justify-content:start;gap:8px}
+#explore .result-count{margin-inline-start:auto;white-space:normal}
+#explore .topic-shelf56{gap:8px}
+#explore .topic-shelf56[hidden]{display:none!important}
+#explore .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px!important}
+#explore .grid.long63-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#explore .tile{aspect-ratio:4/5!important;border-radius:14px!important;border:1px solid var(--m100-line);background:#121a25;box-shadow:0 2px 6px var(--m100-shadow);contain-intrinsic-size:auto 230px;min-width:0}
+#explore .tile .mini-art{inset:5% 5% 33%;border-radius:10px!important;background:var(--tile);overflow:hidden}
+#explore .tile:after{background:linear-gradient(0deg,#101620 0%,#101620 28%,#10162000 48%)!important}
+#explore .tile strong{position:absolute;inset:auto 9px 26px!important;width:auto!important;max-height:3.9em;font-size:clamp(12px,2.8vw,17px);line-height:1.3;-webkit-line-clamp:3;color:#fff;text-align:center;overflow-wrap:anywhere}
+#explore .tile>small{position:absolute;inset:auto 9px 9px!important;width:auto!important;color:#d0d9eb;font-size:11px;text-align:center}
+#explore .tile .long63-tag{inset:8px auto auto 8px!important;background:#121620e8;padding:2px 5px;width:auto!important}
+#explore .tile-icon{background:#121620e0;color:#fff;border-radius:9px;padding:4px}
+#explore .empty{color:var(--m100-text);grid-column:1/-1;padding:24px;text-align:center}
+#explore :focus-visible,#theme100:focus-visible,#nav button:focus-visible,.template100 button:focus-visible{outline:2px solid var(--m100-accent);outline-offset:3px}
+#theme100{min-height:44px;min-width:44px}
+#theme100 svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+body.explore-view #chrome,body.explore-view #nav{background:var(--m100-panel)!important;color:var(--m100-text)!important;border-color:var(--m100-line)!important}
+body.explore-view #nav button.active{background:var(--m100-active)!important;color:var(--m100-accent)!important}
+:root[data-moj-theme=light] body.explore-view #chrome button,:root[data-moj-theme=light] body.explore-view #nav button:not(.active){color:var(--m100-text)!important}
+.template100{display:grid;gap:8px;margin:6px 0 14px}
+.template100>strong{font-size:14px}
+.template100-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.template100 button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:10px;border:1px solid #5b6270;background:#252b36;border-radius:12px;color:#fff;text-align:start;min-height:66px;font:inherit}
+.template100 button[aria-pressed=true]{border-color:#baff73;background:#263b2b;color:#e4ffca}
+.template100 button small{color:#c6ced8;font-size:11px;line-height:1.5}
+.template100 p{font-size:12px;line-height:1.6;margin:0;color:#c6ced8}
+.scene.v93-mounted>.v93-layer{gap:clamp(5px,1.3cqw,10px)}
+.v93-description{line-height:1.55;max-width:100%}
+.v93-tag span{min-width:0;overflow-wrap:anywhere}
+.v93-diagram .moj93-svg{max-width:100%;height:auto;max-height:100%}
+@media(min-width:650px){#explore .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px!important}}
+@media(min-width:960px){#explore .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px!important}#explore .grid.long63-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:350px){#explore .grid{gap:7px!important}#explore .tile strong{font-size:12px}#explore .tile>small{font-size:10px}}
+@media(orientation:landscape) and (max-height:540px){#explore .grid{grid-template-columns:repeat(4,minmax(0,1fr))}#explore .tile{aspect-ratio:4/5!important}#explore .tile strong{font-size:12px}.v93-description{line-height:1.35}}
+@media(prefers-reduced-motion:reduce){#explore *,#theme100{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+/* Three restrained title treatments for the existing visual recipe families.
+   Only the active slide animates; text is always readable, including the first frame. */
+@keyframes moj100Editorial{from{transform:translateY(5px);opacity:.86}to{transform:none;opacity:1}}
+@keyframes moj100Story{from{transform:scale(.985);opacity:.85}to{transform:none;opacity:1}}
+@keyframes moj100Lab{from{transform:translateX(-4px);opacity:.9}to{transform:none;opacity:1}}
+.slot.current .v93-layer .v93-heading{animation:moj100Editorial .33s cubic-bezier(.16,1,.3,1) both}
+.slot.current .v93-layer[data-v96-style=story] .v93-heading{animation-name:moj100Story}
+.slot.current .v93-layer[data-v96-style=lab] .v93-heading{animation-name:moj100Lab}
+.slot.current .v93-layer .v93-description{animation:moj100Editorial .28s .08s cubic-bezier(.16,1,.3,1) both}
+body.reduced .v93-heading,body.reduced .v93-description{animation:none!important}
+@media(prefers-reduced-motion:reduce){.v93-heading,.v93-description{animation:none!important}}

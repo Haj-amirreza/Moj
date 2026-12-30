@@ -177,6 +177,12 @@ jobs:
           if ! gh release view v9.9.1-bank >/dev/null 2>&1; then
             gh release create v9.9.1-bank MOJ-Bank-v9.9.1.tar.gz --title 'MOJ 9.9.1 – completed selected Telegram content bank' --notes '33 final selected + 5 promoted reserve + 2 new leads; 40 reels and 120 scenes. All 314 selected now covered; 62 reserve reviewed, 691 total posts. Apply after v9.2.1-web and all earlier bank releases.'
           fi
+      - name: Apply MOJ 10 quality update
+        run: |
+          python3 upgrade/apply.py site
+          node --check site/engine-v100.js
+          node --check site/quality-v100.js
+          MOJ_FULL_ASSETS=1 node upgrade/audit100.cjs site
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -192,6 +198,7 @@ jobs:
           fi
           python3 -m http.server 8765 --directory site > /tmp/moj-http.log 2>&1 &
           MOJ_ENGINE=chromium node tools/browser-smoke.cjs
+          MOJ_ENGINE=chromium node upgrade/smoke100.cjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
@@ -245,10 +252,11 @@ jobs:
           mkdir bankpatch7
           tar -xzf MOJ-Bank-v9.9.1.tar.gz -C bankpatch7
           python3 tools/add_bank7.py site bankpatch7
+          python3 upgrade/apply.py site
           python3 -m http.server 8765 --directory site > /tmp/moj-webkit-http.log 2>&1 &
-          docker run --rm --network host -v "$PWD:/work" -w /work mcr.microsoft.com/playwright:v1.52.0-noble bash -lc 'npm install --no-save playwright@1.52.0 && MOJ_ENGINE=webkit node tools/browser-smoke.cjs'
+          docker run --rm --network host -v "$PWD:/work" -w /work mcr.microsoft.com/playwright:v1.52.0-noble bash -lc 'npm install --no-save playwright@1.52.0 && MOJ_ENGINE=webkit node tools/browser-smoke.cjs && MOJ_ENGINE=webkit node upgrade/smoke100.cjs'
   deploy:
-    needs: build
+    needs: [build, webkit-qa]
     runs-on: ubuntu-24.04
     environment:
       name: github-pages
