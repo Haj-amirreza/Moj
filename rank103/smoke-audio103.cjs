@@ -15,7 +15,7 @@ const {chromium,webkit,devices}=require('playwright');const assert=require('node
  const prev=playing.id;await page.evaluate(()=>{feed.scrollTop=feed.clientHeight});await waitState(x=>x.id!==prev);
  let next=await state();if(next.gate)await page.locator('#soundGate').click();
  await waitState(x=>x.id!==prev&&!x.paused&&x.ready>=2&&x.time>.15&&x.key===x.voice);
- next=await state();assert(next.id!==prev&&next.time<4&&next.sceneI===0);assert(Math.abs(next.sceneMs-next.time*1000)<260,'second narration must start in sync '+JSON.stringify(next));assert.deepEqual(errors,[]);
+ next=await waitState(x=>x.id!==prev&&!x.paused&&x.time>.15&&Math.abs(x.sceneMs-x.time*1000)<260);assert(next.id!==prev&&next.time<4&&next.sceneI===0);assert(Math.abs(next.sceneMs-next.time*1000)<260,'second narration must start in sync '+JSON.stringify(next));assert.deepEqual(errors,[]);
  console.log(JSON.stringify({name,before,playing,next,pass:true}));
  }finally{await b.close()}
 }})().catch(e=>{console.error(e);process.exit(1)});

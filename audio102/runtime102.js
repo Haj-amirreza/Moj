@@ -4,9 +4,9 @@ let resumeReel102='',mainGraph102=null,masterPending102=null,masterContext102=nu
 // WebKit can emit waiting while the decoded media clock continues advancing.
 function mediaClockReady102(p,tr){
  const owner=p.id+':'+tr.key,t=audio.currentTime;
- if(owner!==clockOwner102){clockOwner102=owner;clockTime102=t}
+ if(owner!==clockOwner102){clockOwner102=owner;clockTime102=t;if(t>expectedSeek+.02)audioBuffering102=false}
  else if(Number.isFinite(t)&&Math.abs(t-clockTime102)>.001){clockTime102=t;audioBuffering102=false}
- return !audioBuffering102
+ return true // ready media drives the visual clock even when WebKit emits waiting
 }
 function voiceKey102(p){return p?.voice82?.key||p?.narration59||(p?.voicePoem?'hafez-voice':'')}
 function syncWanted102(p,tr){return !!(p?.type==='reel'&&tr&&audioWanted(p)&&!muted.has(p.id)&&!disabled.has(p.id))}
