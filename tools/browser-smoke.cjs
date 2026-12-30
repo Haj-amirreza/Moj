@@ -7,7 +7,8 @@ for(const [name,type,options] of [
  ['iPhone WebKit',webkit,devices['iPhone 13']],
  ['iPhone landscape WebKit',webkit,{...devices['iPhone 13 landscape']}]
 ]){
- const browser=await type.launch(type===chromium?{args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']}:{});
+ if(process.env.MOJ_ENGINE && type!==(process.env.MOJ_ENGINE==='webkit'?webkit:chromium))continue;
+ const browser=await type.launch(type===chromium?{...(process.env.MOJ_CHROME?{executablePath:process.env.MOJ_CHROME}:{}),args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']}:{});
  try {
   const page=await browser.newPage(options);
   const errors=[];const failures=[];const requests=[];

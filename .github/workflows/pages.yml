@@ -9,7 +9,7 @@ permissions:
   id-token: write
 concurrency:
   group: moj-pages
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -50,13 +50,35 @@ jobs:
       - name: Browser smoke tests
         run: |
           npm install --no-save playwright@1.52.0
-          npx playwright install --with-deps chromium webkit
+          if command -v google-chrome >/dev/null; then
+            export MOJ_CHROME=$(command -v google-chrome)
+          elif command -v chromium >/dev/null; then
+            export MOJ_CHROME=$(command -v chromium)
+          else
+            npx playwright install chromium
+          fi
           python3 -m http.server 8765 --directory site > /tmp/moj-http.log 2>&1 &
-          node tools/browser-smoke.cjs
+          MOJ_ENGINE=chromium node tools/browser-smoke.cjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
           path: site
+  webkit-qa:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    needs: build
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch verified release and test WebKit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download v9.2.1-web --pattern MOJ-Web-v9.2.1.tar.gz
+          echo 'e228a6d24937902d14993a7f74a72e90f9cc40916b67ece3246fbf14aef48f72  MOJ-Web-v9.2.1.tar.gz' | sha256sum -c
+          mkdir site
+          tar -xzf MOJ-Web-v9.2.1.tar.gz -C site
+          python3 -m http.server 8765 --directory site > /tmp/moj-webkit-http.log 2>&1 &
+          docker run --rm --network host -v "$PWD:/work" -w /work mcr.microsoft.com/playwright:v1.52.0-noble bash -lc 'npm install --no-save playwright@1.52.0 && MOJ_ENGINE=webkit node tools/browser-smoke.cjs'
   deploy:
     needs: build
     runs-on: ubuntu-24.04
