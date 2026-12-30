@@ -233,6 +233,11 @@ jobs:
           for f in game models lottie anime export sw; do node --check site/$f-v104.js; done
       - name: Clean and verify isolated synthetic narration
         run: |
+          if ! command -v ffprobe >/dev/null || ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          fi
+          ffprobe -version | head -n 1
           python3 -m venv .voice106
           .voice106/bin/pip install --disable-pip-version-check numpy==2.2.6 scipy==1.15.3
           OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 .voice106/bin/python noise106/apply106.py site voice106-overlay.tar
