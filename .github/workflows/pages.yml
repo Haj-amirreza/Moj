@@ -231,6 +231,18 @@ jobs:
           node --check site/engine-v105.js
           node --check site/sw-v105.js
           for f in game models lottie anime export sw; do node --check site/$f-v104.js; done
+      - name: Clean and verify isolated synthetic narration
+        run: |
+          python3 -m venv .voice106
+          .voice106/bin/pip install --disable-pip-version-check numpy==2.2.6 scipy==1.15.3
+          OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 .voice106/bin/python noise106/apply106.py site voice106-overlay.tar
+          node --check site/engine-v106.js
+          node --check site/sw-v106.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voice106-overlay
+          path: voice106-overlay.tar
+          compression-level: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -253,14 +265,15 @@ jobs:
           MOJ_ENGINE=chromium node rank103/smoke-rank103.cjs
           MOJ_ENGINE=chromium node speed104/smoke-speed104.cjs
           MOJ_ENGINE=chromium node share105/smoke-share105.cjs
-          MOJ_ENGINE=chromium node share105/smoke-cache105.cjs
+          MOJ_ENGINE=chromium node noise106/smoke-noise106.cjs
+          MOJ_ENGINE=chromium node noise106/smoke-cache106.cjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
           path: site
   webkit-qa:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     needs: build
     steps:
       - uses: actions/checkout@v4
@@ -268,6 +281,10 @@ jobs:
         with:
           name: narration-measurements-102
           path: measured102
+      - uses: actions/download-artifact@v4
+        with:
+          name: voice106-overlay
+          path: voice106
       - name: Fetch verified release and test WebKit
         env:
           GH_TOKEN: ${{ github.token }}
@@ -323,8 +340,9 @@ jobs:
           python3 rank103/apply103.py site
           python3 speed104/apply104.py site
           python3 share105/apply105.py site
+          tar -xf voice106/voice106-overlay.tar -C site
           python3 -m http.server 8765 --directory site > /tmp/moj-webkit-http.log 2>&1 &
-          docker run --rm --network host -v "$PWD:/work" -w /work mcr.microsoft.com/playwright:v1.52.0-noble bash -lc 'npm install --no-save playwright@1.52.0 && MOJ_ENGINE=webkit node perf/smoke-regression101.cjs && MOJ_ENGINE=webkit node perf/smoke-ui101.cjs && MOJ_ENGINE=webkit node speed104/smoke-lazy104.cjs && MOJ_ENGINE=webkit node audio102/smoke-fresh102.cjs && MOJ_ENGINE=webkit node speed104/smoke-audio104.cjs && MOJ_ENGINE=webkit node rank103/smoke-rank103.cjs && MOJ_ENGINE=webkit node speed104/smoke-speed104.cjs && MOJ_ENGINE=webkit node share105/smoke-share105.cjs'
+          docker run --rm --network host -v "$PWD:/work" -w /work mcr.microsoft.com/playwright:v1.52.0-noble bash -lc 'npm install --no-save playwright@1.52.0 && MOJ_ENGINE=webkit node perf/smoke-regression101.cjs && MOJ_ENGINE=webkit node perf/smoke-ui101.cjs && MOJ_ENGINE=webkit node speed104/smoke-lazy104.cjs && MOJ_ENGINE=webkit node audio102/smoke-fresh102.cjs && MOJ_ENGINE=webkit node speed104/smoke-audio104.cjs && MOJ_ENGINE=webkit node rank103/smoke-rank103.cjs && MOJ_ENGINE=webkit node speed104/smoke-speed104.cjs && MOJ_ENGINE=webkit node share105/smoke-share105.cjs && MOJ_ENGINE=webkit node noise106/smoke-noise106.cjs'
   deploy:
     needs: [build, webkit-qa]
     runs-on: ubuntu-24.04

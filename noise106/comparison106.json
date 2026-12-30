@@ -1,0 +1,48 @@
+{
+  "model": "DeepFilterNet v0.5.6, atten limit 8 dB, delay-compensated, 48kHz",
+  "comparison": [
+    {
+      "file": "49d89958b852ac577beddf42ca32ae78",
+      "originalSamples": 629496,
+      "dfSamples": 628776,
+      "dspSamples": 629496,
+      "deepFilter": {
+        "quietReductionDb": 0.657,
+        "activeLossDb": 0.12
+      },
+      "spectral": {
+        "quietReductionDb": 1.801,
+        "activeLossDb": 0.052
+      }
+    },
+    {
+      "file": "e253967e16788d41899c39f132cb6f68",
+      "originalSamples": 522192,
+      "dfSamples": 521472,
+      "dspSamples": 522192,
+      "deepFilter": {
+        "quietReductionDb": 0.479,
+        "activeLossDb": 0.117
+      },
+      "spectral": {
+        "quietReductionDb": 1.299,
+        "activeLossDb": 0.044
+      }
+    },
+    {
+      "file": "717221b7c8091874c4610f94fb1ce801",
+      "originalSamples": 475032,
+      "dfSamples": 474312,
+      "dspSamples": 475032,
+      "deepFilter": {
+        "quietReductionDb": 0.398,
+        "activeLossDb": 0.115
+      },
+      "spectral": {
+        "quietReductionDb": 1.721,
+        "activeLossDb": 0.06
+      }
+    }
+  ],
+  "decision": "Conservative spectral method: larger quiet-frame improvement, exact sample counts; no external API key configured. No claim of listening quality."
+}
