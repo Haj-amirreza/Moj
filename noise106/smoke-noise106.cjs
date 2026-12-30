@@ -15,8 +15,13 @@ const {chromium,webkit,devices}=require('playwright');const assert=require('node
   // Poll with evaluate, not waitForFunction's internal eval (strict CSP).
   let ready=false,clicked=false;
   for(let i=0;i<125;i++){
-   if(!clicked&&await p.locator('#soundGate').isVisible()){await p.locator('#soundGate').click();clicked=true;}
    if(await p.evaluate(()=>!!active&&audio.readyState>=2&&!audio.paused&&audio.currentTime>.2)){ready=true;break;}
+   if(!clicked&&await p.locator('#soundGate').isVisible()){
+    // WebKit can grant native autoplay while the gate is being detected.
+    // If the gate disappears, continue polling for actual playback.
+    try{await p.locator('#soundGate').click({timeout:600});clicked=true;}
+    catch(e){if(e.name!=='TimeoutError')throw e;}
+   }
    await p.waitForTimeout(200);
   }
   assert(ready,'clean narration must actually play, after user gesture if required');
