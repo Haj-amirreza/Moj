@@ -1,5 +1,5 @@
 /* No full-library downloads without explicit action in Settings. */
-const CACHE='moj-code-v1093',FULL='moj-full-v109',FILES=['data-v106.js','engine-v1093.js','models-v104.js','game-v104.js','lottie-v104.js','anime-v104.js','export-v104.js'];
+const CACHE='moj-code-v1094',FULL='moj-full-v109',FILES=['data-v106.js','engine-v1094.js','models-v104.js','game-v104.js','lottie-v104.js','anime-v104.js','export-v104.js'];
 const base=self.registration.scope,allowed=new Set(FILES.map(f=>new URL(f,base).href)),key=p=>new URL(p,base).href;
 let fullReady=null;
 self.addEventListener('install',()=>self.skipWaiting());

@@ -24,6 +24,12 @@ const cleanReel=await p.locator('.slot.current .player').evaluate(e=>{
  return {metadata:show('.v93-tag'),caption:show('.caption'),rail:rail.length,accessible:rail.every(b=>b.getAttribute('aria-label')),labels:rail.every(b=>getComputedStyle(b,'::after').display==='none'),font:parseInt(getComputedStyle(title).fontWeight),seek:seg.getBoundingClientRect().height,top:parseFloat(getComputedStyle(progress).top),lineTop:parseFloat(getComputedStyle(seg,'::before').top)};
 });assert.equal(cleanReel.metadata,false);assert.equal(cleanReel.caption,false);assert(cleanReel.rail>=3&&cleanReel.accessible&&cleanReel.labels);assert(cleanReel.font>=850);assert(cleanReel.seek>=24&&cleanReel.top>=0&&cleanReel.lineTop===5);
 
+const slideMotion=await p.locator('.slot.current .scene').evaluate(e=>({motion:e.dataset.motion1094,template:e.dataset.template1094}));assert(slideMotion.motion&&slideMotion.template);
+await p.locator('.more57').click();await p.locator('[data-act="settings"]').click();
+await p.locator('#rate1094').selectOption('1.75');await p.locator('#bed1094').selectOption('0.55');
+const playback=await p.evaluate(()=>({rate:cfg.speed,actual:audio.playbackRate,bed:cfg.bed1094,pitch:audio.preservesPitch}));assert.equal(playback.rate,1.75);assert.equal(playback.actual,1.75);assert.equal(playback.bed,.55);assert.notEqual(playback.pitch,false);
+await p.locator('#rate1094').selectOption('1');await p.locator('#bed1094').selectOption('1');
+await p.locator('#dialog [data-act="close"]').click();
 await p.locator('#nav [data-act="create"]').click();await p.locator('.template100-grid button').first().waitFor();
 await p.locator('[data-template100="explainer"]').click();assert((await p.locator('#newSlides').inputValue()).includes('پرسش اصلی'));
 await p.locator('#newSlides').fill('متن شخصی');await p.locator('[data-template100="news"]').click();assert.equal(await p.locator('#newSlides').inputValue(),'متن شخصی');

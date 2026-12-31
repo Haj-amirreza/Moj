@@ -1,0 +1,54 @@
+/* 15 short, native transition profiles. No permanent animation, no new overlay, no external asset. */
+.scene[data-motion1094="meme-bounce"]{--entrance1094:moj1094Bounce;--motionms1094:370ms}
+.scene[data-motion1094="meme-pop"]{--entrance1094:moj1094Pop;--motionms1094:260ms}
+.scene[data-motion1094="meme-wiggle"]{--entrance1094:moj1094Wiggle;--motionms1094:390ms}
+.scene[data-motion1094="trend-pulse"]{--entrance1094:moj1094Pulse;--motionms1094:330ms}
+.scene[data-motion1094="trend-sweep"]{--entrance1094:moj1094Sweep;--motionms1094:320ms}
+.scene[data-motion1094="trend-pop"]{--entrance1094:moj1094Pop2;--motionms1094:270ms}
+.scene[data-motion1094="learn-rise"]{--entrance1094:moj1094Rise;--motionms1094:330ms}
+.scene[data-motion1094="learn-slide"]{--entrance1094:moj1094Slide;--motionms1094:340ms}
+.scene[data-motion1094="learn-focus"]{--entrance1094:moj1094Focus;--motionms1094:380ms}
+.scene[data-motion1094="story-drift"]{--entrance1094:moj1094Drift;--motionms1094:440ms}
+.scene[data-motion1094="story-zoom"]{--entrance1094:moj1094Zoom;--motionms1094:450ms}
+.scene[data-motion1094="story-fade"]{--entrance1094:moj1094Fade;--motionms1094:410ms}
+.scene[data-motion1094="emotion-fade"]{--entrance1094:moj1094Soft;--motionms1094:430ms}
+.scene[data-motion1094="emotion-breathe"]{--entrance1094:moj1094Breathe;--motionms1094:460ms}
+.scene[data-motion1094="emotion-drift"]{--entrance1094:moj1094Float;--motionms1094:440ms}
+/* Only the visible scene, never the neighbor previews or thumbnails.
+   Existing per-object motion and timeline, cinematic, native character & 3D templates stay intact. */
+body:not(.reduced) .slot.current .scene.v93-mounted[data-motion1094] .v93-heading{
+ animation:var(--entrance1094) calc(var(--motionms1094)/var(--rate1094,1)) cubic-bezier(.22,1,.36,1) both;
+}
+body:not(.reduced) .slot.current .scene.v93-mounted[data-motion1094] .v93-diagram{
+ animation:moj1094Focus calc(var(--motionms1094)/var(--rate1094,1)) cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes moj1094Bounce{0%{opacity:.72;transform:translateY(9px) scale(.96)}65%{opacity:1;transform:translateY(-2px) scale(1.018)}100%{transform:none;opacity:1}}
+@keyframes moj1094Pop{0%{opacity:.75;transform:scale(.91)}70%{transform:scale(1.018);opacity:1}100%{transform:none;opacity:1}}
+@keyframes moj1094Wiggle{0%{opacity:.8;transform:rotate(-1.5deg)}45%{transform:rotate(1deg)}100%{opacity:1;transform:none}}
+@keyframes moj1094Pulse{0%{opacity:.75;transform:scale(.96)}55%{opacity:1;transform:scale(1.026)}100%{transform:none;opacity:1}}
+@keyframes moj1094Sweep{0%{opacity:.76;transform:translateX(11px)}100%{transform:none;opacity:1}}
+@keyframes moj1094Pop2{0%{opacity:.72;transform:translateY(-5px) scale(.95)}75%{transform:scale(1.012);opacity:1}100%{transform:none;opacity:1}}
+@keyframes moj1094Rise{0%{opacity:.76;transform:translateY(10px)}100%{transform:none;opacity:1}}
+@keyframes moj1094Slide{0%{opacity:.72;transform:translateX(-10px)}100%{transform:none;opacity:1}}
+@keyframes moj1094Focus{0%{opacity:.8;transform:scale(.973)}100%{transform:none;opacity:1}}
+@keyframes moj1094Drift{0%{opacity:.78;transform:translateX(7px) translateY(4px)}100%{transform:none;opacity:1}}
+@keyframes moj1094Zoom{0%{opacity:.74;transform:scale(1.025)}100%{transform:none;opacity:1}}
+@keyframes moj1094Fade{0%{opacity:.7}100%{opacity:1}}
+@keyframes moj1094Soft{0%{opacity:.82;transform:translateY(3px)}100%{transform:none;opacity:1}}
+@keyframes moj1094Breathe{0%{opacity:.82;transform:scale(.985)}65%{opacity:1;transform:scale(1.005)}100%{transform:none;opacity:1}}
+@keyframes moj1094Float{0%{opacity:.78;transform:translateY(-6px)}100%{transform:none;opacity:1}}
+/* Template variations use the content's existing typography and artwork, not extra text. */
+.scene.v93-mounted[data-template1094="calligraphy"] .v93-heading{font-family:Arad,Vazir,sans-serif;font-weight:950;line-height:1.45}
+.scene.v93-mounted[data-template1094="typo"] .v93-heading{font-family:Mikhak,Arad,Vazir,sans-serif;font-weight:900}
+.scene.v93-mounted[data-template1094="chart"] .v93-description{border-top-width:1px;line-height:1.65}
+.scene.v93-mounted[data-template1094="poster"] .v93-heading{font-weight:950;line-height:1.3}
+.scene.v93-mounted[data-template1094="grid"] .moj93-svg{box-shadow:none;filter:none}
+.scene.v93-mounted[data-template1094="quadrant"] .v93-description{border-top-width:2px}
+.scene.v93-mounted[data-template1094="bento"] .v93-description{border-radius:10px;padding-inline:7px}
+.scene.v93-mounted[data-template1094="cinematic"] .v93-description{line-height:1.7}
+.scene.v93-mounted[data-template1094="profile"] .moj93-svg{filter:drop-shadow(0 6px 10px #0002)}
+.scene.v93-mounted[data-template1094="meme-card"] .v93-heading{font-family:Arad,Vazir,sans-serif;font-weight:950}
+@media(prefers-reduced-motion:reduce){
+ body .slot.current .scene.v93-mounted[data-motion1094] :is(.v93-heading,.v93-diagram){animation:none!important;transform:none!important}
+}
+body.reduced .scene.v93-mounted[data-motion1094] :is(.v93-heading,.v93-diagram){animation:none!important;transform:none!important}
