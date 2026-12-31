@@ -359,3 +359,107 @@ body.moj110 .hook110 .w110{animation-duration:.45s;animation-delay:calc(var(--i1
 body.moj110 .music110{display:grid;place-items:center;color:inherit}
 body.moj110 .music110 svg{width:22px;height:22px}
 body.moj110 .music110[aria-pressed="true"]{color:var(--accent,#baff73)}
+
+/* ---------- 11.3 no text-on-text + stronger Persian type ----------
+   The hook/caption now lives in its own full frame panel, coloured from
+   the reel palette, inset from both edges (rail column reserved on the
+   left) so it is never clipped. The scene reserves the panel's whole
+   height plus the nav, and scene content starts at the top and shrinks
+   its visual instead of spilling copy under the panel. */
+body.moj110 .scene{
+  justify-content:flex-start;
+  padding:calc(var(--safeTop,0px) + 58px) 18px calc(var(--safeBottom,0px) + 232px) 66px;
+  gap:7px;
+}
+body.moj110 .scene .title{
+  font-family:var(--moj110-font-hook);font-weight:950;
+  font-size:clamp(25px,7.8cqw,37px);line-height:1.38;letter-spacing:0;
+}
+body.moj110 .scene .copy{
+  font-family:var(--moj110-font-body);font-weight:520;
+  font-size:clamp(14px,4cqw,17px);line-height:1.85;letter-spacing:0;
+  max-width:100%;overflow-wrap:break-word;
+}
+body.moj110 .scene .kicker{font-family:var(--moj110-font-caption);font-size:13px;font-weight:700}
+body.moj110 .player .caption{
+  position:absolute;left:64px;right:12px;bottom:calc(var(--safeBottom,0px) + 70px);
+  width:auto;max-width:none;margin:0;box-sizing:border-box;z-index:8;
+  max-height:150px;overflow:hidden;
+  padding:14px 16px 12px;border-radius:22px;
+  color:var(--fg);
+  background:color-mix(in srgb,var(--bg) 93%,var(--fg) 7%);
+  border:1px solid color-mix(in srgb,var(--fg) 18%,transparent);
+  box-shadow:0 16px 40px rgba(0,0,0,.32);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  text-shadow:none;
+}
+body.moj110 .player .caption .hook110{
+  font-family:var(--moj110-font-hook);font-weight:900;
+  font-size:clamp(20px,5.9cqw,26px);line-height:1.55;letter-spacing:0;
+  margin:0 0 5px;padding-bottom:9px;text-shadow:none;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+body.moj110 .player .caption p{
+  font-family:var(--moj110-font-caption);font-weight:500;
+  font-size:14px;line-height:1.8;opacity:.82;text-shadow:none;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+/* template variety = shape/pattern/type inside the same safe frame */
+body.moj110 .player[data-template110="poster"] .caption{border-top:3px solid var(--accent);border-radius:14px 14px 22px 22px}
+body.moj110 .player[data-template110="bento"] .caption{border-radius:28px}
+body.moj110 .player[data-template110="grid"] .caption{
+  background:
+    linear-gradient(color-mix(in srgb,var(--accent) 12%,transparent) 1px,transparent 1px),
+    linear-gradient(90deg,color-mix(in srgb,var(--accent) 12%,transparent) 1px,transparent 1px),
+    color-mix(in srgb,var(--bg) 94%,var(--fg) 6%);
+  background-size:24px 24px}
+body.moj110 .player[data-template110="chart"] .caption{border-inline-start:3px solid var(--accent);border-radius:8px 22px 22px 8px}
+body.moj110 .player[data-template110="meme-card"] .caption{border-radius:26px}
+body.moj110 .player[data-template110="meme-card"] .caption .hook110{font-size:clamp(20px,5.8cqw,26px)}
+body.moj110 .player[data-template110="typo"] .caption .hook110{font-size:clamp(24px,7cqw,32px);line-height:1.45}
+body.moj110 .player[data-template110="calligraphy"] .caption .hook110{font-size:clamp(24px,7cqw,32px);line-height:1.6}
+body.moj110 .player[data-template110="profile"] .caption{border-radius:28px;background:color-mix(in srgb,var(--bg) 84%,transparent)}
+body.moj110 .player[data-template110="cinematic"] .caption{border-radius:16px}
+body.moj110 .player[data-template110="quadrant"] .caption{border-radius:20px}
+/* rail stays in its own column, clear of the caption panel */
+body.moj110 .player .rail{left:8px;bottom:calc(var(--safeBottom,0px) + 78px);z-index:9}
+/* short phones: smaller type, one-line sub, less reserved room */
+@media (max-height:720px){
+  body.moj110 .scene{padding-top:calc(var(--safeTop,0px) + 48px);padding-bottom:calc(var(--safeBottom,0px) + 196px)}
+  body.moj110 .scene .title{font-size:clamp(20px,6.4cqw,28px)}
+  body.moj110 .scene .copy{font-size:clamp(13px,3.7cqw,15px);line-height:1.75}
+  body.moj110 .player .caption{bottom:calc(var(--safeBottom,0px) + 64px);max-height:122px;padding:12px 14px 10px}
+  body.moj110 .player .caption .hook110{font-size:clamp(17px,5.2cqw,22px);line-height:1.5}
+  body.moj110 .player .caption p{-webkit-line-clamp:1;font-size:13.5px}
+  body.moj110 .player .rail{bottom:calc(var(--safeBottom,0px) + 70px)}
+}
+/* template rules must not reintroduce margins/max-width that clip the frame */
+body.moj110 .player[data-template110] .caption{
+  left:64px;right:12px;width:auto;max-width:none;margin:0;
+  bottom:calc(var(--safeBottom,0px) + 70px);box-sizing:border-box;
+}
+@media (max-height:720px){
+  body.moj110 .player[data-template110] .caption{bottom:calc(var(--safeBottom,0px) + 64px)}
+}
+/* v93 scene layer ends above the caption panel — its description box
+   must never slide under the hook frame */
+body.moj110 .scene.v93-mounted>.v93-layer{
+  left:66px!important;right:18px!important;
+  inset-block-start:calc(var(--safeTop,0px) + 56px);
+  inset-block-end:calc(var(--safeBottom,0px) + 198px);
+  font-family:var(--moj110-font-body);
+}
+body.moj110 .v93-heading{
+  font-family:var(--moj110-font-hook);font-weight:950;letter-spacing:0;
+  font-size:clamp(25px,7.8cqw,37px);line-height:1.38;
+}
+body.moj110 .v93-description{
+  font-family:var(--moj110-font-body);font-weight:540;letter-spacing:0;
+  font-size:clamp(14px,4cqw,17px);line-height:1.85;
+}
+body.moj110 .v93-tag{font-family:var(--moj110-font-caption);font-weight:700;font-size:13px}
+@media (max-height:720px){
+  body.moj110 .scene.v93-mounted>.v93-layer{inset-block-end:calc(var(--safeBottom,0px) + 200px)}
+  body.moj110 .v93-heading{font-size:clamp(21px,6.6cqw,29px)}
+  body.moj110 .v93-description{font-size:clamp(13px,3.7cqw,15px);line-height:1.75}
+}

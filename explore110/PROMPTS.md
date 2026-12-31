@@ -50,3 +50,14 @@ blur و سایه‌ی سنگین ممنوع؛ فقط transform و opacity.
 احساسی، حال‌خوب ملایم. موزیک زیر نریشن داک شود (حدود ۱۲٪)، افکت فقط
 با تعامل کاربر، لود تنبل، بدون پخش خودکار.
 ```
+
+## منابع دور ۱۱٫۳ (فونت تیتر + هوک + ناحیه امن)
+- فونت فارسی وب: وزیرمتن برای متن و استعداد سنگین برای تیتر، هر دو OFL و متغیر ۱۰۰ تا ۹۰۰؛ بدون letter-spacing برای فارسی.
+  https://yasindehfuli.ir/blog/persian-web-fonts
+  https://artechio.com/blog/persian-web-typography-fonts/
+- هوک ریلز: متن هوک ۲ تا ۵ کلمه، از فریم اول، خوانا در حالت بی‌صدا، با بک‌گراند/کادر متضاد و داخل ناحیه امن دور از UI.
+  https://jcutgroup.com/reels-hook/
+  https://getreelyze.com/guides/on-screen-text-reels
+  https://www.clipflow.co/blog/text-hooks-3-second-window
+- ساختار محتوا: هوک ← چالش/بدنه ← راه‌حل/نتیجه ← CTA، برش و تغییر بصری هر ۱٫۵ تا ۲٫۵ ثانیه.
+  https://amirvisual.ir/blog/hybrid-ai-reels-workflow-veo-kling-capcut

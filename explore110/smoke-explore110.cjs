@@ -45,7 +45,7 @@ const assert = require('node:assert/strict');
         hookWords: card?.querySelectorAll('.hook110 .w110').length || 0
       };
     });
-    assert.equal(r.version, '11.2-web.1');
+    assert.equal(r.version, '11.3-web.1');
     assert.ok(r.title.includes('اکسپلور موج'));
     assert.equal(r.memeTrend, 12);
     assert.equal(r.rankedLen, r.rankedUnique);
