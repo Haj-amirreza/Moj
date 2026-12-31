@@ -7,6 +7,11 @@ await p.goto('http://127.0.0.1:8765/?bank=7',{waitUntil:'domcontentloaded'});
 await p.locator('#explore .tile').first().waitFor({timeout:30000});
 assert.equal(await p.locator('#explore .grid').getAttribute('data-total'),'40');assert((await p.locator('.tile').count())<=20); 
 const layout=await p.locator('#explore .grid').evaluate(g=>{const t=g.querySelector('.tile'),b=g.getBoundingClientRect(),w=innerWidth,h=innerHeight;return {cols:getComputedStyle(g).gridTemplateColumns.split(' ').length,w,h,left:b.left,right:b.right,radius:getComputedStyle(t).borderRadius,gap:parseFloat(getComputedStyle(g).columnGap)}});const expected=layout.w>=960||layout.w>layout.h&&layout.h<=540?5:layout.w>=650?4:3;assert.equal(layout.cols,expected);assert.equal(layout.radius,'0px');assert(layout.left>=-1&&layout.right<=layout.w+1&&layout.gap<=5);
+const posters=await p.locator('#explore .grid').evaluate(g=>{
+ const t=g.querySelector('.tile'),r=t.getBoundingClientRect(),tiles=[...g.querySelectorAll('.tile')],s=document.querySelector('.search100'),c=document.querySelector('.chips');
+ return {ratio:r.width/r.height,tones:new Set(tiles.map(x=>x.dataset.poster1093)).size,layouts:new Set(tiles.map(x=>x.dataset.posterLayout1093)).size,search:getComputedStyle(s).borderRadius,tabs:getComputedStyle(c).borderRadius,icon:!!s.querySelector('.search-symbol1093 svg')};
+});assert(Math.abs(posters.ratio-5/8)<.02&&posters.tones>=3&&posters.layouts>=2);assert.equal(posters.search,'999px');assert.equal(posters.tabs,'999px');assert(posters.icon);
+
 const tileFirst=p.locator('#explore .tile').first();let dark=await tileFirst.evaluate(e=>getComputedStyle(e).backgroundColor);assert.equal(await tileFirst.locator('.tile-icon').isVisible(),false);await p.locator('#theme100').click();assert.equal(await p.locator('html').getAttribute('data-moj-theme'),'light');assert.notEqual(await tileFirst.evaluate(e=>getComputedStyle(e).backgroundColor),dark);
 await p.locator('#searchBox').fill('فايرفاكس');await p.locator('[data-goto="moj99-fresh-reserve-21"]').waitFor(); 
 await p.locator('#clear100').click();await p.waitForFunction(()=>document.querySelector('#explore .grid')?.dataset.total==='40');
