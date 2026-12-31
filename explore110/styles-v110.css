@@ -1,0 +1,244 @@
+/* MOJ 11.1 — «اکسپلور موج» minimal redesign.
+   Barely-there UI: whitespace and typography carry the structure, hairlines
+   instead of boxes, one accent at a time, soft rounded cards, floating pill
+   navigation, faint grid paper. Template families stay varied (poster cream,
+   bento blue, grid, chart, quadrant, typo, meme, calligraphy, profile,
+   cinematic) but all share the same quiet language so the feed never looks
+   repetitive or busy. Motion: transform/opacity only. */
+:root{
+  --moj110-blue:#245bff; --moj110-ink:#10131c; --moj110-paper:#f7f6f2;
+  --moj110-cream:#f4eee1; --moj110-green:#175c36; --moj110-orange:#c7501f;
+  --moj110-muted:rgba(16,19,28,.55); --moj110-hair:rgba(16,19,28,.09);
+  --moj110-radius:24px; --moj110-ease:cubic-bezier(.22,1,.36,1);
+  --moj110-font-body:'Moj Vazirmatn',Vazir,system-ui,sans-serif;
+  --moj110-font-hook:'Moj Estedad','Moj Vazirmatn',sans-serif;
+  --moj110-font-caption:'Moj Sahel','Moj Vazirmatn',sans-serif;
+  --moj110-font-num:'Moj Samim','Moj Vazirmatn',sans-serif;
+  --moj110-font-hand:'Moj Dastkhat','Moj Sahel',cursive;
+  --moj110-font-display:'Moj Arad','Moj Estedad',sans-serif;
+  --moj110-font-story:'Moj Gandom','Moj Sahel',serif;
+}
+body.moj110{font-family:var(--moj110-font-body);text-rendering:optimizeLegibility}
+body.moj110 .player .caption{font-family:var(--moj110-font-caption)}
+body.moj110 .player .caption .hook110{font-family:var(--moj110-font-hook)}
+body.moj110 .player[data-lane110="meme"] .hook110,
+body.moj110 .player[data-template110="typo"] .hook110{font-family:var(--moj110-font-hand)}
+body.moj110 .player[data-lane110="story"] .caption{font-family:var(--moj110-font-story)}
+body.moj110 .player[data-template110="calligraphy"] .hook110{font-family:var(--moj110-font-story)}
+body.moj110 .explore-title h1,body.moj110 .brand strong{font-family:var(--moj110-font-display);font-weight:900}
+body.moj110 .result-count,body.moj110 .count{font-family:var(--moj110-font-num);font-variant-numeric:tabular-nums}
+
+/* ---------- quiet chrome: brand + tools fade into the scene ---------- */
+body.moj110 .brand small{font-weight:700;color:inherit;opacity:.75}
+body.moj110 .top-tools button,body.moj110 .more57{opacity:.8}
+body.moj110 .player .status{display:none}            /* kind/count labels */
+body.moj110 .player .prev,body.moj110 .player .next,
+body.moj110 .nav-arrow{display:none!important}       /* swipe instead */
+body.moj110 .scene .pattern-layer{opacity:.35}
+body.moj110 .scene .kicker{opacity:.65;font-weight:600;letter-spacing:.02em}
+body.moj110 .story-progress{position:absolute;top:10px;inset-inline:14px;z-index:7;display:flex;gap:5px}
+body.moj110 .story-progress>*{height:2px;border-radius:999px;background:rgba(255,255,255,.28);flex:1;border:0;padding:0}
+body.moj110 .story-progress .done,body.moj110 .story-progress .active{background:rgba(255,255,255,.92)}
+
+/* ---------- caption: one focal line, no card, no badge ---------- */
+body.moj110 .player .caption{
+  background:transparent;border:0;box-shadow:none;transform:none;
+  padding:0 20px calc(18px + env(safe-area-inset-bottom,0px));
+  max-width:min(88%,520px);
+}
+body.moj110 .player .caption .hook110{
+  font-weight:850;font-size:clamp(19px,5.2vw,26px);line-height:1.45;letter-spacing:-.01em;
+  margin:0 0 6px;text-shadow:0 1px 12px rgba(0,0,0,.35);
+}
+body.moj110 .player .caption h2{display:none}          /* scene already shows the title */
+body.moj110 .player .caption p{
+  margin:0;font-size:14.5px;line-height:1.8;opacity:.82;font-weight:500;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  text-shadow:0 1px 10px rgba(0,0,0,.35);
+}
+body.moj110 .player .caption .meta{display:none}
+body.moj110 .lane110{display:none}
+
+/* action rail: three quiet line icons, no labels, no boxes */
+body.moj110 .player .rail{gap:18px}
+body.moj110 .player .rail button{
+  min-width:48px;min-height:48px;border-radius:999px;background:transparent;border:0;
+  box-shadow:none;transition:transform .2s var(--moj110-ease),opacity .2s;opacity:.92;
+}
+body.moj110 .player .rail button::after{display:none!important;content:none!important}
+body.moj110 .player .rail button:active{transform:scale(.88)}
+body.moj110 .player .rail button.active{color:#ff3b6b;opacity:1}
+.heart110{position:fixed;z-index:9999;pointer-events:none;font-size:40px;color:#ff3b6b;
+  transform:translate(-50%,-50%);animation:heart110 .85s var(--moj110-ease) forwards}
+@keyframes heart110{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}25%{opacity:1;transform:translate(-50%,-70%) scale(1.15)}100%{opacity:0;transform:translate(-50%,-150%) scale(1)}}
+
+/* ---------- template families: varied, all minimal ---------- */
+/* light templates sit on a soft paper card; dark ones stay transparent */
+body.moj110 .player[data-template110="poster"] .caption,
+body.moj110 .player[data-template110="bento"] .caption,
+body.moj110 .player[data-template110="grid"] .caption,
+body.moj110 .player[data-template110="chart"] .caption,
+body.moj110 .player[data-template110="meme-card"] .caption{
+  color:var(--moj110-ink);border-radius:var(--moj110-radius);
+  padding:20px 22px;margin:0 16px calc(16px + env(safe-area-inset-bottom,0px));
+  max-width:min(calc(100% - 96px),480px);
+}
+body.moj110 .player[data-template110="poster"] .caption{background:var(--moj110-cream)}
+body.moj110 .player[data-template110="poster"] .caption .hook110{color:var(--moj110-green);text-shadow:none}
+body.moj110 .player[data-template110="poster"] .caption p{text-shadow:none;opacity:.7}
+body.moj110 .player[data-template110="bento"] .caption{background:rgba(255,255,255,.94)}
+body.moj110 .player[data-template110="bento"] .caption .hook110{color:var(--moj110-blue);text-shadow:none}
+body.moj110 .player[data-template110="bento"] .caption p{text-shadow:none;opacity:.7}
+body.moj110 .player[data-template110="grid"] .caption{
+  background:
+    linear-gradient(rgba(36,91,255,.08) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(36,91,255,.08) 1px,transparent 1px),#fff;
+  background-size:26px 26px}
+body.moj110 .player[data-template110="grid"] .caption .hook110,
+body.moj110 .player[data-template110="grid"] .caption p{text-shadow:none}
+body.moj110 .player[data-template110="chart"] .caption{background:rgba(255,255,255,.94);
+  border-inline-start:3px solid var(--moj110-blue);border-radius:6px var(--moj110-radius) var(--moj110-radius) 6px}
+body.moj110 .player[data-template110="chart"] .caption .hook110,
+body.moj110 .player[data-template110="chart"] .caption p{text-shadow:none}
+body.moj110 .player[data-template110="meme-card"] .caption{background:#fff}
+body.moj110 .player[data-template110="meme-card"] .caption .hook110{color:var(--moj110-orange);text-shadow:none;font-size:clamp(22px,6vw,30px)}
+body.moj110 .player[data-template110="meme-card"] .caption p{text-shadow:none;opacity:.7}
+body.moj110 .player[data-template110="typo"] .caption .hook110{
+  font-size:clamp(28px,8vw,42px);line-height:1.35;font-weight:800}
+body.moj110 .player[data-template110="calligraphy"] .caption .hook110{
+  font-size:clamp(28px,8vw,42px);line-height:1.6;font-weight:400}
+body.moj110 .player[data-template110="quadrant"] .caption .hook110{color:#fff}
+body.moj110 .player[data-template110="quadrant"] .caption::before{
+  content:'';display:block;width:34px;height:3px;border-radius:999px;
+  background:var(--moj110-orange);margin-bottom:12px}
+body.moj110 .player[data-template110="profile"] .caption{
+  background:rgba(16,19,28,.42);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-radius:var(--moj110-radius);padding:20px 22px;
+  margin:0 16px calc(16px + env(safe-area-inset-bottom,0px));max-width:min(calc(100% - 96px),480px)}
+body.moj110 .player[data-template110="cinematic"] .caption{padding-inline:24px}
+body.moj110 .player[data-template110="cinematic"] .caption .hook110{font-weight:700;letter-spacing:.01em}
+
+/* ---------- explore: paper, whitespace, hairlines ---------- */
+body.moj110 #explore{
+  background:
+    linear-gradient(rgba(16,19,28,.045) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(16,19,28,.045) 1px,transparent 1px),
+    var(--moj110-paper);
+  background-size:34px 34px;color:var(--moj110-ink);
+  padding-inline:20px;
+}
+html[data-moj-theme="dark"] body.moj110 #explore{
+  background:
+    linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px),#0e1016;
+  color:#f4f5f7;
+}
+body.moj110 .explore-title{padding:28px 2px 8px}
+body.moj110 .explore-title h1{font-size:clamp(34px,9vw,52px);letter-spacing:-.02em;line-height:1.15;margin:0}
+body.moj110 .explore-title p{color:var(--moj110-muted);margin-top:8px;font-size:15px}
+html[data-moj-theme="dark"] body.moj110 .explore-title p{color:rgba(255,255,255,.55)}
+body.moj110 .searchbar{
+  border-radius:999px;border:1px solid var(--moj110-hair);background:rgba(255,255,255,.75);
+  min-height:52px;padding-inline:20px;margin-block:18px 6px;box-shadow:none}
+html[data-moj-theme="dark"] body.moj110 .searchbar{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1)}
+body.moj110 .chips,body.moj110 .lanes110{display:flex;gap:6px;overflow-x:auto;padding:10px 2px;scrollbar-width:none}
+body.moj110 .chips::-webkit-scrollbar,body.moj110 .lanes110::-webkit-scrollbar{display:none}
+body.moj110 .chips button,body.moj110 .lane-chip110{
+  border-radius:999px;border:1px solid transparent;background:transparent;color:inherit;
+  min-height:44px;padding:8px 16px;font-weight:600;font-size:14.5px;cursor:pointer;white-space:nowrap;
+  transition:background .2s,color .2s}
+body.moj110 .chips button.active,body.moj110 .lane-chip110.active{background:var(--moj110-ink);color:#fff}
+html[data-moj-theme="dark"] body.moj110 .chips button.active,
+html[data-moj-theme="dark"] body.moj110 .lane-chip110.active{background:#fff;color:var(--moj110-ink)}
+body.moj110 #explore .grid{gap:16px;padding-block:14px 110px}
+body.moj110 #explore .grid>*{border-radius:var(--moj110-radius);overflow:hidden;border:0;box-shadow:none;
+  transition:transform .35s var(--moj110-ease)}
+body.moj110 #explore .grid>*:hover,body.moj110 #explore .grid>*:focus-visible{transform:translateY(-3px)}
+body.moj110 .empty{border:1px dashed var(--moj110-hair);border-radius:var(--moj110-radius);
+  padding:44px 24px;text-align:center;color:var(--moj110-muted);background:transparent;font-weight:600}
+body.moj110 .slot67-placeholder{background:#10131c;color:#fff;display:grid;place-items:center}
+body.moj110 .load67-ring{border-top-color:var(--moj110-blue)}
+
+/* ---------- floating pill navigation, glass, hairline ---------- */
+body.moj110 #nav{
+  border-radius:999px;border:1px solid rgba(255,255,255,.14);
+  background:rgba(16,19,28,.55);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  box-shadow:0 12px 40px rgba(0,0,0,.28);padding:6px;
+}
+body.moj110 #nav button{border-radius:999px;min-width:52px;min-height:48px;background:transparent;
+  transition:transform .25s var(--moj110-ease),background .25s,color .25s}
+body.moj110 #nav button:active{transform:scale(.92)}
+body.moj110 #nav button[aria-current="true"],body.moj110 #nav button.active{background:#fff;color:var(--moj110-ink)}
+body.moj110 #toast{border-radius:999px;background:var(--moj110-ink);color:#fff;border:0;
+  box-shadow:0 12px 40px rgba(0,0,0,.3);font-weight:600;padding:12px 22px}
+body.moj110 dialog{border-radius:28px;border:1px solid var(--moj110-hair);padding:28px}
+body.moj110 .primary{border-radius:999px;background:var(--moj110-ink);color:#fff;font-weight:700;min-height:50px;border:0}
+body.moj110 .secondary{border-radius:999px;min-height:50px;font-weight:600;background:transparent;
+  border:1px solid var(--moj110-hair)}
+.skip110{position:fixed;top:-60px;inset-inline-start:16px;z-index:10000;background:var(--moj110-ink);color:#fff;
+  padding:10px 18px;border-radius:999px;font-weight:700;transition:top .2s}
+.skip110:focus{top:12px}
+body.moj110 :focus-visible{outline:2px solid var(--moj110-blue);outline-offset:3px;border-radius:14px}
+
+/* ---------- reel frame on larger screens ---------- */
+body.moj110 .player{position:relative}
+@media (min-width:700px){
+  body.moj110 .slot{display:grid;place-items:center;background:#0a0c12}
+  body.moj110 .player{width:min(100%,calc(100dvh * 9 / 16));aspect-ratio:9/16;max-height:100dvh;
+    border-radius:30px;overflow:hidden;box-shadow:0 30px 90px rgba(0,0,0,.5)}
+}
+@media (min-width:900px){
+  body.moj110 #explore .grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:20px}
+  body.moj110 #explore{padding-inline:max(20px,6vw)}
+}
+
+/* ---------- motion styles per lane (transform/opacity only, gentler) ---------- */
+@keyframes moj110-bounce{0%{transform:translateY(20px);opacity:0}60%{transform:translateY(-4px);opacity:1}100%{transform:none;opacity:1}}
+@keyframes moj110-pop{0%{transform:scale(.94);opacity:0}100%{transform:none;opacity:1}}
+@keyframes moj110-wiggle{0%{transform:rotate(-1.4deg) translateY(10px);opacity:0}55%{transform:rotate(.8deg);opacity:1}100%{transform:none;opacity:1}}
+@keyframes moj110-pulse{0%{transform:scale(.97);opacity:0}100%{transform:none;opacity:1}}
+@keyframes moj110-sweep{0%{transform:translateX(34px);opacity:0}100%{transform:none;opacity:1}}
+@keyframes moj110-rise{0%{transform:translateY(26px);opacity:0}100%{transform:none;opacity:1}}
+@keyframes moj110-slide{0%{transform:translateX(-30px);opacity:0}100%{transform:none;opacity:1}}
+@keyframes moj110-focus{0%{transform:scale(1.04);opacity:0}100%{transform:none;opacity:1}}
+@keyframes moj110-drift{0%{transform:translateY(14px);opacity:0}100%{transform:none;opacity:1}}
+@keyframes moj110-zoom{0%{transform:scale(1.08);opacity:0}100%{transform:none;opacity:1}}
+@keyframes moj110-fade{0%{opacity:0}100%{opacity:1}}
+@keyframes moj110-breathe{0%{transform:scale(.99);opacity:0}100%{transform:none;opacity:1}}
+body.moj110 .slot.current .player[data-motion110] .caption{animation-duration:.6s;animation-timing-function:var(--moj110-ease);animation-fill-mode:both}
+body.moj110 .player[data-motion110="meme-bounce"] .caption{animation-name:moj110-bounce}
+body.moj110 .player[data-motion110="meme-pop"] .caption,body.moj110 .player[data-motion110="trend-pop"] .caption{animation-name:moj110-pop}
+body.moj110 .player[data-motion110="meme-wiggle"] .caption{animation-name:moj110-wiggle}
+body.moj110 .player[data-motion110="trend-pulse"] .caption{animation-name:moj110-pulse}
+body.moj110 .player[data-motion110="trend-sweep"] .caption{animation-name:moj110-sweep}
+body.moj110 .player[data-motion110="learn-rise"] .caption{animation-name:moj110-rise}
+body.moj110 .player[data-motion110="learn-slide"] .caption{animation-name:moj110-slide}
+body.moj110 .player[data-motion110="learn-focus"] .caption{animation-name:moj110-focus}
+body.moj110 .player[data-motion110="story-drift"] .caption,body.moj110 .player[data-motion110="emotion-drift"] .caption{animation-name:moj110-drift;animation-duration:.9s}
+body.moj110 .player[data-motion110="story-zoom"] .caption{animation-name:moj110-zoom;animation-duration:.9s}
+body.moj110 .player[data-motion110="story-fade"] .caption,body.moj110 .player[data-motion110="emotion-fade"] .caption{animation-name:moj110-fade;animation-duration:.8s}
+body.moj110 .player[data-motion110="emotion-breathe"] .caption{animation-name:moj110-breathe;animation-duration:1s}
+@media (prefers-reduced-motion:reduce){
+  body.moj110 .player .caption,body.moj110 #nav button,body.moj110 #explore .grid>*{animation:none!important;transition:none!important}
+  .heart110{display:none}
+}
+body.moj110.reduced .player .caption{animation:none!important}
+
+/* 11.1 declutter pass 2: base-engine boxes neutralized */
+body.moj110 .player .story-progress{gap:5px!important}
+body.moj110 .player .story-progress .segment{height:2px!important;min-height:2px!important;border-radius:999px!important;background:rgba(255,255,255,.28)!important;box-shadow:none!important}
+body.moj110 .player .story-progress .segment.done,body.moj110 .player .story-progress .segment.active{background:rgba(255,255,255,.92)!important}
+body.moj110 .scene .kicker{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+body.moj110 .scene .copy{background:transparent!important;border:0!important;box-shadow:none!important}
+body.moj110 .player[data-template110="meme-card"] .caption .hook110{font-size:clamp(20px,5.6vw,26px)}
+body.moj110 .player[data-template110="poster"] .caption,body.moj110 .player[data-template110="bento"] .caption,
+body.moj110 .player[data-template110="grid"] .caption,body.moj110 .player[data-template110="chart"] .caption,
+body.moj110 .player[data-template110="meme-card"] .caption,body.moj110 .player[data-template110="profile"] .caption{
+  padding:16px 20px}
+body.moj110 #explore .searchbar,body.moj110 #explore .search-wrap{border-radius:999px!important}
+body.moj110 #explore .chips{border:0!important;background:transparent!important;box-shadow:none!important}
+body.moj110 .player[data-template110="poster"] .caption p,body.moj110 .player[data-template110="bento"] .caption p,
+body.moj110 .player[data-template110="grid"] .caption p,body.moj110 .player[data-template110="chart"] .caption p,
+body.moj110 .player[data-template110="meme-card"] .caption p{color:var(--moj110-ink)!important}
+body.moj110 .scene{padding-bottom:150px}
+body.moj110 .player .caption p{display:-webkit-box!important}

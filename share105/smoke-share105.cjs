@@ -29,7 +29,7 @@ const assert=require('node:assert/strict');
   assert.equal(await q.evaluate(()=>active.index),0);
   assert.equal(await q.evaluate(()=>playlist.filter(x=>x.id===active.post.id).length),1);
   assert(await q.evaluate(()=>playlist.length>690));
-  assert.equal(await q.evaluate(()=>DATA.posts.filter(x=>x.type==='reel').length),700);
+  assert.equal(await q.evaluate(()=>DATA.posts.filter(x=>x.type==='reel').length),712);
   await q.reload({waitUntil:'domcontentloaded'});await q.locator('.slot.current .player[data-id="'+id+'"] .scene').waitFor({timeout:45000});
   await q.goto(base+'/?reel=not-a-real-post&new=1',{waitUntil:'domcontentloaded'});await q.locator('.tile').first().waitFor();
   assert.equal(await q.evaluate(()=>view),'explore');
