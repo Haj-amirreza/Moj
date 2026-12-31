@@ -1,0 +1,41 @@
+/* MOJ: focus on the reel itself. Keep the accessible names and all actions. */
+.player .rail button::after { content:none!important; display:none!important; }
+.player .caption,.player .status,.player .v93-tag { display:none!important; }
+.player .rail button { justify-content:center; align-items:center; }
+/* The segmented controls remain a 24px seek target, with a line just below the header. */
+.player .story-progress { top:max(0px,calc(var(--safeTop) - 10px)); left:8px; right:8px; gap:4px; }
+.player .story-progress .segment::before,.player .story-progress .segment i {
+  inset:5px 0 auto!important; height:3px; border-radius:999px;
+}
+:root[data-moj-theme=light] .player:has(.v93-mounted) .story-progress .segment::before { background:color-mix(in srgb,var(--moj-ink) 22%,transparent); }
+:root[data-moj-theme=light] .player:has(.v93-mounted) .story-progress .segment i,
+:root[data-moj-theme=light] .player:has(.v93-mounted) .story-progress .segment[aria-current=step] i { background:var(--moj-ink); }
+/* Remove the empty metadata row; retain the heading, illustration and actual text. */
+.scene.v93-mounted > .v93-layer {
+  grid-template-rows:auto minmax(0,1fr) auto;
+  inset-block-start:calc(var(--safeTop) + 40px);
+}
+.player .scene > .title,.player .scene h1,.player .scene h2,.player .scene h3,
+.player .scene .v93-heading,
+.player .scene .cine58-title,.player .scene .c81-title,.player .scene .v81-title,
+.player .scene .radio68-head h3 { font-weight:850; }
+.player .scene .v93-heading {
+  font-family:Arad,Vazir,Tahoma,sans-serif;
+  font-weight:950; letter-spacing:normal; line-height:1.35;
+}
+.player[data-tone1091="1"] .v93-heading,.player[data-tone1091="4"] .v93-heading {
+  font-family:Estedad,Vazir,Tahoma,sans-serif; font-weight:900;
+}
+.player[data-tone1091="2"] .v93-heading,.player[data-tone1091="5"] .v93-heading {
+  font-family:Mikhak,Vazir,Tahoma,sans-serif; font-weight:900;
+}
+.player .v93-layer[data-v96-style=story] .v93-heading {
+  font-family:Arad,Vazir,Tahoma,sans-serif; font-weight:950;
+}
+.player .v93-layer[data-v96-style=lab] .v93-heading {
+  font-family:Estedad,Vazir,Tahoma,sans-serif; font-weight:900;
+}
+@media(max-height:520px) and (orientation:landscape){
+ .scene.v93-mounted > .v93-layer { inset-block-start:30px; }
+ .player .story-progress { top:max(7px,calc(var(--safeTop) - 10px)); left:5px; right:5px; }
+}

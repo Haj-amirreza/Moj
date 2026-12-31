@@ -13,6 +13,12 @@ await p.locator('#clear100').click();await p.waitForFunction(()=>document.queryS
 await p.locator('.topic-toggle56').click();assert.equal(await p.locator('.topic-shelf56').isVisible(),true);await p.locator('.topic-toggle56').click();
 for(let i=0;i<4&&!await p.locator('[data-goto="moj99-bank-313"]').count();i++)await p.locator('.more101 button').evaluate(e=>e.click());await p.locator('[data-goto="moj99-bank-313"]').click();await p.locator('.slot.current .v93-layer').waitFor();
 const center=await p.locator('.slot.current .v93-layer').evaluate(e=>{let b=e.getBoundingClientRect(),s=e.closest('.scene').getBoundingClientRect();return [Math.round(b.left-s.left),Math.round(s.right-b.right)]});assert(Math.abs(center[0]-center[1])<=2);
+const cleanReel=await p.locator('.slot.current .player').evaluate(e=>{
+ const show=x=>getComputedStyle(e.querySelector(x)).display!=='none';
+ const rail=[...e.querySelectorAll('.rail button')],progress=e.querySelector('.story-progress'),seg=progress.querySelector('.segment'),title=e.querySelector('.v93-heading');
+ return {metadata:show('.v93-tag'),caption:show('.caption'),rail:rail.length,accessible:rail.every(b=>b.getAttribute('aria-label')),labels:rail.every(b=>getComputedStyle(b,'::after').display==='none'),font:parseInt(getComputedStyle(title).fontWeight),seek:seg.getBoundingClientRect().height,top:parseFloat(getComputedStyle(progress).top),lineTop:parseFloat(getComputedStyle(seg,'::before').top)};
+});assert.equal(cleanReel.metadata,false);assert.equal(cleanReel.caption,false);assert(cleanReel.rail>=3&&cleanReel.accessible&&cleanReel.labels);assert(cleanReel.font>=850);assert(cleanReel.seek>=24&&cleanReel.top>=0&&cleanReel.lineTop===5);
+
 await p.locator('#nav [data-act="create"]').click();await p.locator('.template100-grid button').first().waitFor();
 await p.locator('[data-template100="explainer"]').click();assert((await p.locator('#newSlides').inputValue()).includes('پرسش اصلی'));
 await p.locator('#newSlides').fill('متن شخصی');await p.locator('[data-template100="news"]').click();assert.equal(await p.locator('#newSlides').inputValue(),'متن شخصی');
