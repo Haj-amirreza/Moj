@@ -37,16 +37,24 @@ engine=one(engine,'function settings(){', (here/'offline109.js').read_text()+'\n
 engine=one(engine,'<button data-act="library82" class="secondary">مجموعه‌های من</button></div>\');$(\'#quality87\')','<button data-act="library82" class="secondary">مجموعه‌های من</button></div>\'+offlineSettings109());mountOffline109();$(\'#quality87\')')
 engine=one(engine,"register('./sw-v106.js'","register('./sw-v109.js'")
 engine=one(engine,"type:'prime106'","type:'prime109'")
+# Explore visual refresh: rank only the unfiltered searchless gallery, preserving inventory.
+engine=one(engine,"const found=window.MojQuality100.search(eligible,q,searchText),a=found.items;const grid=explore.querySelector('.grid');","const found=window.MojQuality100.search(eligible,q,searchText);let a=found.items;if(!q&&filter==='همه'){const pos=new Map(rankedPosts().map((p,i)=>[p.id,i]));a=[...a].sort((x,y)=>(pos.get(x.id)??Infinity)-(pos.get(y.id)??Infinity))}const grid=explore.querySelector('.grid');")
+engine=one(engine,"el.className='player';el.dataset.id=p.id;","el.className='player';el.dataset.id=p.id;el.dataset.tone1091=String(hash(p.id)%6);")
+engine=one(engine,"b.className='tile';b.dataset.goto=p.id;","b.className='tile';b.dataset.goto=p.id;b.dataset.tone1091=String(hash(p.id)%6);b.setAttribute('aria-label',p.title+'، '+p.topic);")
 (site/'engine-v109.js').write_text(engine)
+(site/'engine-v1091.js').write_text(engine)
+shutil.copy2(here/'styles-explore1091.css',site/'styles-explore1091.css')
 html=(site/'index.html').read_text()
 html=one(html,'content="10.6-web.1"','content="10.9-web.1"')
-html=one(html,'./engine-v106.js','./engine-v109.js')
+html=one(html,'./engine-v106.js','./engine-v1091.js')
+html=one(html,'<link rel="stylesheet" href="./styles-v100.css">','<link rel="stylesheet" href="./styles-v100.css"><link rel="stylesheet" href="./styles-explore1091.css">')
 (site/'index.html').write_text(html)
 shutil.copy2(here/'sw-v109.js',site/'sw-v109.js')
 manifest=json.loads((site/'asset-manifest.json').read_text());m=json.loads((site/'bank-release.json').read_text())
 manifest['version']=m['version']='10.9-web.1';manifest['entry_bytes']=(site/'index.html').stat().st_size
 m['feedUpgrade108']={'qualityFirst':True,'freshFirst':True,'earlyMemeSlots':[4,12,22],'earlyLeisureSlots':[2,7,10,16,19,25],'inventoryAware':True,'noDuplicates':True,'localOnly':True,'mixedEveryFourth':True}
 m['feedUpgrade109']={'localOnly':True,'watchedCoverage':True,'skipSignal':True,'likesSavesShares':True,'decayDays':7,'retentionDays':30,'maxSignals':350,'adaptiveUnmountedTail':True,'keepsMemeLeisureLanes':True,'noGlobalPopularity':True}
+m['exploreGrid1091']={'mobileColumns':3,'tabletColumns':4,'desktopColumns':5,'unfilteredRanked':True,'fullInventory':True,'progressiveBatch':10}
 m['offline109']={'zip':True,'browserCache':True,'sizeFromActualArchive':True,'localLauncher':True}
 (site/'asset-manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,separators=(',',':')))
 (site/'bank-release.json').write_text(json.dumps(m,ensure_ascii=False,separators=(',',':')))
