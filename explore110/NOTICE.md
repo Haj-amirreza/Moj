@@ -25,7 +25,7 @@
 
 All new meme/trend texts, hooks, captions and visual templates in MOJ 11
 are original works written for this project; no third-party text, video,
-audio, logo or character assets were copied.
+logo or character assets were copied.
 
 ## Fonts (all SIL OFL 1.1, subset woff2 base64-embedded in CSS, licenses in `fonts/`)
 - **Vazirmatn Variable** (body/UI) — Saber Rastikerdar, OFL-1.1.
@@ -43,3 +43,18 @@ variable weights preserved, `font-display: swap`. Embedded as data URIs so
 the branch contains text files only: `fonts-main110.css` (Vazirmatn+Estedad)
 loads with the page, `fonts-extra110.css` (the rest) lazy-loads after first
 paint. CSP already allows `font-src data:`.
+
+## Ready-made audio (CC0 1.0, base64-embedded in `audio110.js`, lazy-loaded)
+- Interface SFX (pluck/click/appear/check) — Kenney Interface Sounds
+  (kenney.nl), CC0, via the kmilo93sd/agent-video-editor CC0 library.
+- Calm background music loop — same CC0 library (`music loops per lane (calm/energetic/emotional/happy)`).
+  Re-encoded to Opus (music 40 kbps mono, ducked to 12% under narration),
+  embedded as data URIs so the branch stays text-only. SFX play only on
+  user taps; music only from its own toggle, never autoplayed.
+
+## Icons (ISC)
+- Lucide (lucide.dev) line icons, ISC license; music icon inlined as SVG
+  in runtime110.js. Other ready resources evaluated: Motion mini / Anime.js
+  WAAPI (MIT, ~3.2 KB) and GSAP (proprietary free license, ~28 KB gzip) —
+  not vendored; native CSS/WAAPI covers the motion system at 0 KB.
+  Prompt templates documented in PROMPTS.md (original rewrites).

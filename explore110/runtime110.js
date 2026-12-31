@@ -177,7 +177,14 @@
     const caption = card.querySelector('.caption');
     if (caption && !caption.querySelector('.hook110')) {
       const hook = document.createElement('div');
-      hook.className = 'hook110'; hook.textContent = hook110(p);
+      hook.className = 'hook110';
+      // Kinetic typography: each word rises in sequence (stagger), RTL-safe.
+      hook110(p).split(/\s+/).forEach((w, i) => {
+        const sp = document.createElement('span');
+        sp.className = 'w110'; sp.textContent = w;
+        sp.style.setProperty('--i110', i);
+        hook.append(sp, document.createTextNode(' '));
+      });
       caption.prepend(hook);
     }
     card.querySelectorAll('.rail button').forEach(b => {
@@ -297,6 +304,52 @@
     } catch {}
   }
 
+  /* Ready-made CC0 audio (Kenney interface sounds + calm music loop),
+     base64-embedded in audio110.js, lazy-loaded on first interaction.
+     SFX follow user taps; music only starts from its own toggle. */
+  let audio110Promise = null, music110El = null;
+  function loadAudio110() {
+    if (!audio110Promise) audio110Promise = new Promise(res => {
+      if (root.MojAudio110) return res(root.MojAudio110);
+      const l = document.createElement('script');
+      l.src = './audio110.js'; l.onload = () => res(root.MojAudio110 || {});
+      l.onerror = () => res({});
+      document.head.append(l);
+    });
+    return audio110Promise;
+  }
+  function playSfx110(name) {
+    if (reduced()) return;
+    loadAudio110().then(lib => {
+      if (!lib[name]) return;
+      const a = new Audio(lib[name]); a.volume = 0.5;
+      a.play().catch(() => {});
+    });
+  }
+  function musicToggle110() {
+    const tools = document.querySelector('.top-tools');
+    if (!tools || tools.querySelector('.music110')) return;
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'music110'; b.innerHTML = '<svg\n  class="lucide lucide-music"\n  xmlns="http://www.w3.org/2000/svg"\n  width="24"\n  height="24"\n  viewBox="0 0 24 24"\n  fill="none"\n  stroke="currentColor"\n  stroke-width="2"\n  stroke-linecap="round"\n  stroke-linejoin="round"\n>\n  <path d="M9 18V5l12-2v13" />\n  <circle cx="6" cy="18" r="3" />\n  <circle cx="18" cy="16" r="3" />\n</svg>';
+    b.setAttribute('aria-label', 'موزیک پس‌زمینه'); b.setAttribute('aria-pressed', 'false');
+    b.onclick = () => {
+      if (music110El && !music110El.paused) {
+        music110El.pause(); b.setAttribute('aria-pressed', 'false'); return;
+      }
+      loadAudio110().then(lib => {
+        if (!lib['music-calm']) return;
+        const lane = document.querySelector('.slot.current .player')?.dataset.lane110 || 'learn';
+        const track = { meme: 'music-happy', trend: 'music-energetic', story: 'music-emotional', emotion: 'music-emotional', learn: 'music-calm' }[lane] || 'music-calm';
+        if (!music110El) { music110El = new Audio(); music110El.loop = true; music110El.volume = 0.12; }
+        if (music110El.dataset.track !== track && lib[track]) {
+          music110El.src = lib[track]; music110El.dataset.track = track;
+        }
+        music110El.play().then(() => b.setAttribute('aria-pressed', 'true')).catch(() => {});
+      });
+    };
+    tools.append(b);
+  }
+
   function init110() {
     installRanking110();
     brand110(); audioPolish110(); scan110(); exploreChips110();
@@ -319,8 +372,12 @@
     }
     document.addEventListener('click', e => {
       const like = e.target.closest && e.target.closest('[data-act="like"]');
-      if (like) { heartBurst110(e.clientX, e.clientY); }
+      if (like) { heartBurst110(e.clientX, e.clientY); playSfx110('copy-pluck'); }
+      else if (e.target.closest && e.target.closest('[data-act="save"]')) playSfx110('check-mark');
+      else if (e.target.closest && e.target.closest('[data-act="share"]')) playSfx110('appear');
+      else if (e.target.closest && e.target.closest('#nav button,.chips button,.lane-chip110')) playSfx110('click-soft');
     }, true);
+    musicToggle110();
     // Human caption for sharing: wrap the engine's share caption when present.
     try {
       if (typeof shareCaption105 === 'function' && !shareCaption105._moj110) {

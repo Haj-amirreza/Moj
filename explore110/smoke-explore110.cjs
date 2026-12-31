@@ -33,10 +33,19 @@ const assert = require('node:assert/strict');
         cardMotion: card?.dataset.motion110, cardTemplate: card?.dataset.template110,
         hook: card?.querySelector('.hook110')?.textContent,
         caption: Moj110.caption110(ranked[0]),
-        version: document.querySelector('meta[name="application-version"]')?.content
+        version: document.querySelector('meta[name="application-version"]')?.content,
+        overlap: (() => {
+          const cap = card?.querySelector('.caption')?.getBoundingClientRect();
+          const copy = card?.querySelector('.scene .copy')?.getBoundingClientRect();
+          if (!cap || !copy || !copy.height) return 0;
+          const x = Math.max(0, Math.min(cap.right, copy.right) - Math.max(cap.left, copy.left));
+          const y = Math.max(0, Math.min(cap.bottom, copy.bottom) - Math.max(cap.top, copy.top));
+          return Math.round(x * y);
+        })(),
+        hookWords: card?.querySelectorAll('.hook110 .w110').length || 0
       };
     });
-    assert.equal(r.version, '11.1-web.1');
+    assert.equal(r.version, '11.2-web.1');
     assert.ok(r.title.includes('اکسپلور موج'));
     assert.equal(r.memeTrend, 12);
     assert.equal(r.rankedLen, r.rankedUnique);
@@ -45,6 +54,8 @@ const assert = require('node:assert/strict');
     assert.ok(r.templates.length >= 6, 'templates ' + r.templates);
     assert.ok(r.cardMotion && r.cardTemplate && r.hook);
     assert.ok(r.caption.includes('#اکسپلور_موج'));
+    assert.equal(r.overlap, 0, 'caption overlaps scene copy: ' + r.overlap);
+    assert.ok(r.hookWords >= 2, 'kinetic hook words ' + r.hookWords);
     assert.deepEqual(errors, []);
     console.log(JSON.stringify({ browser: wk ? 'webkit' : 'chromium', ...r, pass: true }));
   } finally { await browser.close(); }

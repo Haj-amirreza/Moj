@@ -2,7 +2,7 @@
 
 Injects runtime110.js into the engine (before first paint/init), adds
 styles-v110.css, appends 12 original meme/trend reels to the catalog,
-bumps version to 11.1-web.1 and rolls the service worker to sw-v110.js.
+bumps version to 11.2-web.1 and rolls the service worker to sw-v110.js.
 Existing posts, media, narration and offline support are preserved.
 """
 from pathlib import Path
@@ -23,7 +23,7 @@ new_posts = json.loads((here / 'content110.json').read_text())['posts']
 ids = {p['id'] for p in d['posts']}
 added = [p for p in new_posts if p['id'] not in ids]
 d['posts'] = added + d['posts']
-d['explore110'] = {'version': '11.1-web.1', 'addedReels': len(added),
+d['explore110'] = {'version': '11.2-web.1', 'addedReels': len(added),
                    'lanes': ['meme', 'trend', 'learn', 'story', 'emotion'],
                    'localRanking': True, 'noTelemetry': True}
 datafile.write_text(prefix + json.dumps(d, ensure_ascii=False, separators=(',', ':')) + ';')
@@ -44,11 +44,12 @@ shutil.copy2(here / 'styles-v110.css', site / 'styles-v110.css')
 # the page, extra display fonts lazy-load after first paint (runtime110).
 shutil.copy2(here / 'fonts-main110.css', site / 'fonts-main110.css')
 shutil.copy2(here / 'fonts-extra110.css', site / 'fonts-extra110.css')
+shutil.copy2(here / 'audio110.js', site / 'audio110.js')  # CC0 sfx+music, lazy
 (site / 'fonts').mkdir(exist_ok=True)
 for f in (here / 'fonts').iterdir():  # OFL license texts only
     shutil.copy2(f, site / 'fonts' / f.name)
 html = (site / 'index.html').read_text()
-html = one(html, 'content="10.9-web.1"', 'content="11.1-web.1"')
+html = one(html, 'content="10.9-web.1"', 'content="11.2-web.1"')
 html = one(html, './engine-v109.js', './engine-v110.js')
 html = one(html, '<link rel="stylesheet" href="./styles-v100.css">',
            '<link rel="stylesheet" href="./styles-v100.css"><link rel="stylesheet" href="./fonts-main110.css">'
@@ -65,7 +66,7 @@ html = one(html, '<title>موج · استودیوی ریلز</title>', '<title>�
 
 # 4) service worker v110 (same offline contract, new cache + engine)
 sw = (site / 'sw-v109.js').read_text()
-sw = sw.replace('moj-code-v109', 'moj-code-v111')  # 11.1 minimal redesign cache bust.replace('engine-v109.js', 'engine-v110.js')
+sw = sw.replace('moj-code-v109', 'moj-code-v112')  # 11.1 minimal redesign cache bust.replace('engine-v109.js', 'engine-v110.js')
 sw = sw.replace("e.data?.type!=='prime109'", "e.data?.type!=='prime110'")
 sw = sw.replace("'styles-v100.css'", "'styles-v110.css'")
 if 'styles-v110.css' not in sw:
@@ -76,7 +77,7 @@ if 'styles-v110.css' not in sw:
 # 5) manifests / counts
 manifest = json.loads((site / 'asset-manifest.json').read_text())
 m = json.loads((site / 'bank-release.json').read_text())
-manifest['version'] = m['version'] = '11.1-web.1'
+manifest['version'] = m['version'] = '11.2-web.1'
 manifest['entry_bytes'] = (site / 'index.html').stat().st_size
 reels = sum(1 for p in d['posts'] if p['type'] == 'reel')
 m['reels'] = reels
@@ -86,5 +87,5 @@ m['explore110'] = {'motionStyles': 15, 'contentTemplates': ['poster', 'bento', '
                    'designIdentity': 'minimal/barely-there-ui/whitespace/hairline/pill-nav', 'embeddedFonts': True, 'noTelemetry': True}
 (site / 'asset-manifest.json').write_text(json.dumps(manifest, ensure_ascii=False, separators=(',', ':')))
 (site / 'bank-release.json').write_text(json.dumps(m, ensure_ascii=False, separators=(',', ':')))
-print(json.dumps({'version': '11.1-web.1', 'posts': len(d['posts']), 'reels': reels,
+print(json.dumps({'version': '11.2-web.1', 'posts': len(d['posts']), 'reels': reels,
                   'added': len(added), 'engineBytes': (site / 'engine-v110.js').stat().st_size}))
